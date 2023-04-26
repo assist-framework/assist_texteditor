@@ -15,59 +15,40 @@
 #include <assist/core/model/DataNode.h>
 #include <assist/visual/GuiTextEditor.h>
 #include <assist/core/visual/ImExternalWindow.h>
+#include <string>
+#include <fstream>
+#include <streambuf>
 
 namespace assist::visual {
 
 
-class ImMainWindowEditor : public visual::MainWindow {
+class ImMainWindowEditor : public BaseImExternalMainWindow {
 public:
 
-    ImMainWindowEditor(const char * name, core::DataNode<core::TextFile> * d, bool & o)
-    : visual::MainWindow(name)
+    ImMainWindowEditor(const char * name, core::BaseTDataContainer<core::TextFile> * d, const std::string & str, bool * o)
+    : BaseImExternalMainWindow(name)
     , m_data(d)
-    , m_open(o) {}
-
-    virtual ~ImMainWindowEditor() { m_open = false; }
-
-    virtual void draw() {
-
+    , m_open(o) {
+        editor.SetText(str);
+        editor.SetLanguageDefinition(TextEditor::LanguageDefinition::CPlusPlus());
     }
 
-    void mouse_button_callback(int button, int action, int mods) override {
-        ImGui::SetCurrentContext(m_imguicontext);
-        ImGui_ImplGlfw_MouseButtonCallback(m_window,button,action,mods);
+    virtual ~ImMainWindowEditor() {
+        *m_open = false;
     }
 
-    void cursor_position_callback(double xpos, double ypos) override {
-        ImGui::SetCurrentContext(m_imguicontext);
-        ImGui_ImplGlfw_CursorPosCallback(m_window,xpos,ypos);
+    virtual void internal_draw() {
+        editor.Render("TextEditor");
     }
 
-    void scroll_callback(double xoffset, double yoffset) override {
-        ImGui::SetCurrentContext(m_imguicontext);
-        ImGui_ImplGlfw_ScrollCallback(m_window,xoffset,yoffset);
-    }
-
-    void cursor_enter_callback(int entered) override {
-        ImGui::SetCurrentContext(m_imguicontext);
-        ImGui_ImplGlfw_CursorEnterCallback(m_window,entered);
-    }
-
-    void key_callback(int key, int scancode, int action, int mods) override {
-        ImGui::SetCurrentContext(m_imguicontext);
-        ImGui_ImplGlfw_KeyCallback(m_window,key,scancode,action,mods);
-    }
-
-    void character_callback(unsigned int codepoint) override {
-        ImGui::SetCurrentContext(m_imguicontext);
-        ImGui_ImplGlfw_CharCallback(m_window,codepoint);
+    bool internal_init() {
+        return true;
     }
 
 private:
-    ImGuiContext* m_imguicontext;
-    GuiTextEditor m_editor;
-    core::DataNode<core::TextFile> * m_data;
-    bool & m_open;
+    TextEditor editor;
+    core::BaseTDataContainer<core::TextFile> * m_data;
+    bool * m_open;
 };
 
 class TextFileWidget : public WidgetData {
@@ -119,8 +100,9 @@ public:
 //		}
 
         if(ImGui::Button("Open")) {
+            if (m_open) return;
 
-            std::cout << m_data->getValue().p_filename.getValue() << std::endl;
+//            std::cout << m_data->getValue() << std::endl;
 //            for (auto it=m_data->getValue().getParams().cbegin();it!=m_data->getValue().getParams().cend();it++)
 //                std::cout << "PATH = " << (*it)->getName() << " " << (*it)->getValueString() << std::endl;
 
@@ -130,12 +112,20 @@ public:
 //                return;
 //            }
 
-//            if (!m_open) {
-//                assist::core::helper::Scheduler::executeLater([=] {
-//                    auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(m_data->getValue().p_filename.getValue().getPath().c_str(), false, 25, m_data, m_open);
-//                    if (window_glfw==NULL) std::cerr << "Cannot create external glfw window" << std::endl;
-//                });
-//            }
+
+//                std::string filename = m_data->getValue().p_filename.getValue().getPath().c_str();
+            std::string filename("/home/hadrien/test.flow");
+            m_open = true;
+
+            assist::core::helper::Scheduler::executeLater([=] {
+                std::ifstream t("/home/hadrien/test.flow");
+                std::stringstream buffer;
+                buffer << t.rdbuf();
+
+
+                auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(filename.c_str(), false, 25, filename.c_str(), m_data, buffer.str(), &m_open);
+                if (window_glfw==NULL) std::cerr << "Cannot create external glfw window" << std::endl;
+            });
         }
 
 	}

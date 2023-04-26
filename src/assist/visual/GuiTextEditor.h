@@ -16,6 +16,9 @@
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/helper/Scheduler.h>
 #include <TextEditor.h>
+#include <string>
+#include <fstream>
+#include <streambuf>
 
 namespace assist::visual {
 
@@ -24,7 +27,7 @@ class GuiTextEditor: public BaseCustomGUI {
 public:
 
     GuiTextEditor() {
-        auto lang = TextEditor::LanguageDefinition::CPlusPlus();
+//        auto lang = TextEditor::LanguageDefinition::CPlusPlus();
 
     }
 
