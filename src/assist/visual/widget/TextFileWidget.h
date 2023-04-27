@@ -60,21 +60,24 @@ public:
         m_buf.resize(500);
     }
 
-    void draw(float, float) override
+    void draw(float w, float) override
 	{
 //        int inputSize = std::max(500,(int) (m_data->getValue().p_filename.getValueString().size())*2);
 //		if(!buf) delete buf;
 //		buf = new char[inputSize];
-//        strcpy(buf,m_data->getValue().p_filename.getValueString().c_str());
 
+        ImGui::PushItemWidth(w);
+        ImGui::PushID(this);
 
-
-        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
-        if (ImGui::InputText(m_data->getValue().getPath().c_str(), m_buf.data(), m_buf.size(), input_text_flags)) {
+        strncpy(m_buf.data(),m_data->getValue().getPath().c_str(),m_buf.size());
+        if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), ImGuiInputTextFlags_EnterReturnsTrue)) {
             m_data->beginEdit().setPath(m_buf.data());
             m_data->endEdit();
         }
-        ImGui::SameLine();
+
+        ImGui::PopID();
+        ImGui::PopItemWidth();
+
         if(ImGui::Button("Open"))
         {
             const std::string open_dir = assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath());
@@ -95,35 +98,24 @@ public:
             m_data->beginEdit().setPath(temp.c_str());
             m_data->endEdit();
         }
-
+        ImGui::SameLine();
         if(ImGui::Button("Edit")) {
             if (m_open) return;
 
-//            std::cout << m_data->getValue() << std::endl;
-//            for (auto it=m_data->getValue().getParams().cbegin();it!=m_data->getValue().getParams().cend();it++)
-//                std::cout << "PATH = " << (*it)->getName() << " " << (*it)->getValueString() << std::endl;
-
-
-//            if (m_data->getValue().getPath().empty()) {
-//                std::cerr << "Error The path is empty" << std::endl;
-//                return;
-//            }
-
-
-//                std::string filename = m_data->getValue().p_filename.getValue().getPath().c_str();
-            std::string filename("/home/hadrien/test.flow");
-            m_open = true;
-
             assist::core::helper::Scheduler::executeLater([=] {
-                std::ifstream t("/home/hadrien/test.flow");
-                std::stringstream buffer;
-                buffer << t.rdbuf();
-
-
-                auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(filename.c_str(), false, 25, filename.c_str(), m_data, buffer.str(), &m_open);
-                if (window_glfw==NULL) std::cerr << "Cannot create external glfw window" << std::endl;
+                if (m_open) return;
+                std::ifstream file(m_data->getValue().getPath().c_str());
+                if (file.is_open()) {
+                    m_open = true;
+                    std::stringstream buffer;
+                    buffer << file.rdbuf();
+                    auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(m_data->getValue().getPath().c_str(), false, 25, m_data->getValue().getPath().c_str(), m_data, buffer.str(), &m_open);
+                    if (window_glfw==NULL) std::cerr << "Cannot create external glfw window" << std::endl;
+                }
             });
         }
+
+
 
 	}
 
