@@ -15,9 +15,7 @@
 #include <assist/core/model/DataNode.h>
 #include <assist/visual/GuiTextEditor.h>
 #include <assist/core/visual/ImExternalWindow.h>
-#include <string>
-#include <fstream>
-#include <streambuf>
+
 
 namespace assist::visual {
 
@@ -25,8 +23,9 @@ namespace assist::visual {
 class ImMainWindowEditor : public BaseImExternalMainWindow {
 public:
 
-    ImMainWindowEditor(const char * name, core::BaseTDataContainer<core::TextFile> * d, const std::string & str, bool * o)
-    : BaseImExternalMainWindow(name)
+    ImMainWindowEditor(const char * filename, core::BaseTDataContainer<core::TextFile> * d, const std::string & str, bool * o)
+    : BaseImExternalMainWindow(filename)
+    , m_filename(filename)
     , m_data(d)
     , m_open(o) {
         editor.SetText(str);
@@ -46,6 +45,7 @@ public:
     }
 
 private:
+    std::string m_filename;
     TextEditor editor;
     core::BaseTDataContainer<core::TextFile> * m_data;
     bool * m_open;
@@ -104,12 +104,9 @@ public:
 
             assist::core::helper::Scheduler::executeLater([=] {
                 if (m_open) return;
-                std::ifstream file(m_data->getValue().getPath().c_str());
-                if (file.is_open()) {
+                if (m_data->getValue().isLoaded()) {
                     m_open = true;
-                    std::stringstream buffer;
-                    buffer << file.rdbuf();
-                    auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(m_data->getValue().getPath().c_str(), false, 25, m_data->getValue().getPath().c_str(), m_data, buffer.str(), &m_open);
+                    auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(m_data->getValue().getPath().c_str(), false, 25, m_data->getValue().getPath().c_str(), m_data, m_data->getValue().getText(), &m_open);
                     if (window_glfw==NULL) std::cerr << "Cannot create external glfw window" << std::endl;
                 }
             });
