@@ -57,7 +57,7 @@ public:
     TextFileWidget(core::BaseTDataContainer<core::TextFile> * p)
     : m_data(p)
     , m_open(false){
-//        m_buf.resize(500);
+        m_buf.resize(500);
     }
 
     void draw(float, float) override
@@ -69,37 +69,37 @@ public:
 
 
 
-//		ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
-//        if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), input_text_flags)) {
+        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
+        if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), input_text_flags)) {
 //            m_data->beginEdit().p_filename.setValueString(m_buf.data());
 //            m_data->endEdit();
-//		}
-//		ImGui::SameLine();
-//		if(ImGui::Button("Open"))
-//		{
-//            const std::string open_dir = assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath());
-//            m_openFileDialog.SetPwd(open_dir.c_str());
-//			m_openFileDialog.SetTitle("Open file");
-//			if(!m_openFileDialog.IsOpened())
-//				m_openFileDialog.Open();
+        }
+        ImGui::SameLine();
+        if(ImGui::Button("Open"))
+        {
+            const std::string open_dir = assist::core::helper::FileRepository::getParentDirectory(assist::core::helper::FileRepository::getScenePath());
+            m_openFileDialog.SetPwd(open_dir.c_str());
+            m_openFileDialog.SetTitle("Open file");
+            if(!m_openFileDialog.IsOpened())
+                m_openFileDialog.Open();
 
 
-//		}
+        }
 
-//		m_openFileDialog.Display();
+        m_openFileDialog.Display();
 
-//		if(m_openFileDialog.HasSelected())
-//		{
-//			std::string temp = m_openFileDialog.GetSelected().string();
-//			m_openFileDialog.ClearSelected();
-//			m_openFileDialog.Close();
+        if(m_openFileDialog.HasSelected())
+        {
+            std::string temp = m_openFileDialog.GetSelected().string();
+            m_openFileDialog.ClearSelected();
+            m_openFileDialog.Close();
 
 //            m_data->beginEdit().p_filename.setValue(temp);
 //            m_data->endEdit();
 
-//		}
+        }
 
-        if(ImGui::Button("Open")) {
+        if(ImGui::Button("Edit")) {
             if (m_open) return;
 
 //            std::cout << m_data->getValue() << std::endl;
@@ -131,9 +131,9 @@ public:
 	}
 
 private:
-//    std::vector<char> m_buf;
+    std::vector<char> m_buf;
     core::BaseTDataContainer<core::TextFile> * m_data;
-//	ImGui::FileBrowser m_openFileDialog;
+    ImGui::FileBrowser m_openFileDialog;
     bool m_open;
 
 };
