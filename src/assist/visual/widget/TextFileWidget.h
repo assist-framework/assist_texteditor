@@ -70,9 +70,9 @@ public:
 
 
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue;
-        if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), input_text_flags)) {
-//            m_data->beginEdit().p_filename.setValueString(m_buf.data());
-//            m_data->endEdit();
+        if (ImGui::InputText(m_data->getValue().getPath().c_str(), m_buf.data(), m_buf.size(), input_text_flags)) {
+            m_data->beginEdit().setPath(m_buf.data());
+            m_data->endEdit();
         }
         ImGui::SameLine();
         if(ImGui::Button("Open"))
@@ -82,8 +82,6 @@ public:
             m_openFileDialog.SetTitle("Open file");
             if(!m_openFileDialog.IsOpened())
                 m_openFileDialog.Open();
-
-
         }
 
         m_openFileDialog.Display();
@@ -94,9 +92,8 @@ public:
             m_openFileDialog.ClearSelected();
             m_openFileDialog.Close();
 
-//            m_data->beginEdit().p_filename.setValue(temp);
-//            m_data->endEdit();
-
+            m_data->beginEdit().setPath(temp.c_str());
+            m_data->endEdit();
         }
 
         if(ImGui::Button("Edit")) {
