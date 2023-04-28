@@ -20,16 +20,17 @@
 namespace assist::visual {
 
 
-class ImMainWindowEditor : public BaseImExternalMainWindow {
+class ImMainWindowEditor : public BaseImExternalMainWindow, public core::DataListener {
 public:
 
     ImMainWindowEditor(const char * filename, core::BaseTDataContainer<core::TextFile> * d, const std::string & str, bool * o)
     : BaseImExternalMainWindow(filename)
-    , m_filename(filename)
     , m_data(d)
-    , m_open(o) {
+    , m_open(o)
+    , m_change(true) {
         editor.SetText(str);
         editor.SetLanguageDefinition(TextEditor::LanguageDefinition::CPlusPlus());
+        m_data->addListener(this);
     }
 
     virtual ~ImMainWindowEditor() {
@@ -37,6 +38,23 @@ public:
     }
 
     virtual void internal_draw() {
+        if (ImGui::BeginMainMenuBar()) {
+            if (ImGui::MenuItem("Apply")) {
+                core::TextFile & data = m_data->beginEdit();
+                data.setText(editor.GetText());
+                m_data->endEdit();
+            }
+
+            if (m_change) {
+                if (ImGui::MenuItem("Reload")) {
+                    editor.SetText(m_data->getValue().getText());
+                }
+            }
+
+            ImGui::EndMainMenuBar();
+        }
+
+        ImGui::SetCursorPosY(20);
         editor.Render("TextEditor");
     }
 
@@ -44,11 +62,20 @@ public:
         return true;
     }
 
+    void notify_data_change(core::BaseDataContainer * ) {
+        m_change = true;
+    }
+
+    void notify_data_deleted(core::BaseDataContainer * d) {
+        d->delListener(this);
+        close_window();
+    }
+
 private:
-    std::string m_filename;
     TextEditor editor;
     core::BaseTDataContainer<core::TextFile> * m_data;
     bool * m_open;
+    bool m_change;
 };
 
 class TextFileWidget : public WidgetData {
@@ -104,6 +131,7 @@ public:
 
             assist::core::helper::Scheduler::executeLater([=] {
                 if (m_open) return;
+
                 if (m_data->getValue().isLoaded()) {
                     m_open = true;
                     auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(m_data->getValue().getPath().c_str(), false, 25, m_data->getValue().getPath().c_str(), m_data, m_data->getValue().getText(), &m_open);
