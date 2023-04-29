@@ -27,10 +27,10 @@ public:
     : BaseImExternalMainWindow(filename)
     , m_data(d)
     , m_open(o)
-    , m_change(true) {
-        editor.SetText(str);
+    , m_change(true) {        
         editor.SetLanguageDefinition(TextEditor::LanguageDefinition::CPlusPlus());
         m_data->addListener(this);
+        reload_data();
     }
 
     virtual ~ImMainWindowEditor() {
@@ -38,17 +38,28 @@ public:
     }
 
     virtual void internal_draw() {
+        auto & io = ImGui::GetIO();
+        if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_S)) {
+            save_to_file();
+        }
+        if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_A)) {
+            save_to_file();
+        }
+        if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_R)) {
+            reload_data();
+        }
+
         if (ImGui::BeginMainMenuBar()) {
-            if (ImGui::MenuItem("Apply")) {
-                core::TextFile & data = m_data->beginEdit();
-                data.setText(editor.GetText());
-                m_data->endEdit();
+            if (ImGui::MenuItem("Save to file")) {
+                save_to_file();
             }
 
-            if (m_change) {
-                if (ImGui::MenuItem("Reload")) {
-                    editor.SetText(m_data->getValue().getText());
-                }
+            if (ImGui::MenuItem("Apply to Data")) {
+                apply_to_data();
+            }
+
+            if (m_change && ImGui::MenuItem("Reload Data")) {
+                reload_data();
             }
 
             ImGui::EndMainMenuBar();
@@ -56,6 +67,26 @@ public:
 
         ImGui::SetCursorPosY(20);
         editor.Render("TextEditor");
+    }
+
+    void reload_data() {
+        editor.SetText(m_data->getValue().getText());
+        m_change = false;
+    }
+
+    void apply_to_data() {
+        core::TextFile & data = m_data->beginEdit();
+        data.setText(editor.GetText());
+        m_data->endEdit();
+        m_change = false;
+    }
+
+    void save_to_file() {
+        std::ofstream file(m_data->getValue().getPath().c_str());
+        if (file.is_open())
+            file << editor.GetText();
+        else
+            std::cerr << "Cannot write in file " << m_data->getValue().getPath().c_str() << std::endl;
     }
 
     bool internal_init() {
