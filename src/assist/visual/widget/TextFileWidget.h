@@ -178,6 +178,11 @@ public:
                 }
             });
         }
+        ImGui::SameLine();
+        if(ImGui::Button("Reload")) {
+            m_data->beginEdit().reload();
+            m_data->endEdit();
+        }
 
 
 
