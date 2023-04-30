@@ -26,27 +26,33 @@ public:
     ImMainWindowEditor(const char * filename, core::BaseTDataContainer<core::TextFile> * d, const std::string & str, bool * o)
     : BaseImExternalMainWindow(filename)
     , m_data(d)
-    , m_open(o)
-    , m_change(true) {        
+    , m_open(o) {
         editor.SetLanguageDefinition(TextEditor::LanguageDefinition::CPlusPlus());
         m_data->addListener(this);
         reload_data();
     }
 
     virtual ~ImMainWindowEditor() {
-        *m_open = false;
+        // if data == NULL the data is already deleted
+        if (m_data) {
+            *m_open = false;
+            m_data->delListener(this);
+        }
     }
 
     virtual void internal_draw() {
         auto & io = ImGui::GetIO();
         if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_S)) {
             save_to_file();
+            return;
         }
-        if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_A)) {
-            save_to_file();
+        if (m_text_changed && io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_A)) {
+            apply_to_data();
+            return;
         }
-        if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_R)) {
+        if (m_data_changed && io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_R)) {
             reload_data();
+            return;
         }
 
         if (ImGui::BeginMainMenuBar()) {
@@ -54,11 +60,11 @@ public:
                 save_to_file();
             }
 
-            if (ImGui::MenuItem("Apply to Data")) {
+            if (m_text_changed && ImGui::MenuItem("Apply to Data")) {
                 apply_to_data();
             }
 
-            if (m_change && ImGui::MenuItem("Reload Data")) {
+            if (m_data_changed && ImGui::MenuItem("Reload Data")) {
                 reload_data();
             }
 
@@ -67,18 +73,24 @@ public:
 
         ImGui::SetCursorPosY(20);
         editor.Render("TextEditor");
+
+        if (editor.IsTextChanged()) {
+            m_text_changed = true;
+        }
     }
 
     void reload_data() {
         editor.SetText(m_data->getValue().getText());
-        m_change = false;
+        m_data_changed = false;
+        m_text_changed = false;
     }
 
     void apply_to_data() {
         core::TextFile & data = m_data->beginEdit();
         data.setText(editor.GetText());
         m_data->endEdit();
-        m_change = false;
+        m_data_changed = false;
+        m_text_changed = false;
     }
 
     void save_to_file() {
@@ -94,11 +106,12 @@ public:
     }
 
     void notify_data_change(core::BaseDataContainer * ) {
-        m_change = true;
+        m_data_changed = true;
     }
 
-    void notify_data_deleted(core::BaseDataContainer * d) {
-        d->delListener(this);
+    void notify_data_deleted(core::BaseDataContainer *) {
+        m_data->delListener(this);
+        m_data = NULL;
         close_window();
     }
 
@@ -106,7 +119,7 @@ private:
     TextEditor editor;
     core::BaseTDataContainer<core::TextFile> * m_data;
     bool * m_open;
-    bool m_change;
+    bool m_data_changed,m_text_changed;
 };
 
 class TextFileWidget : public WidgetData {
@@ -118,12 +131,7 @@ public:
         m_buf.resize(500);
     }
 
-    void draw(float w, float) override
-	{
-//        int inputSize = std::max(500,(int) (m_data->getValue().p_filename.getValueString().size())*2);
-//		if(!buf) delete buf;
-//		buf = new char[inputSize];
-
+    void draw(float w, float) override {
         ImGui::PushItemWidth(w);
         ImGui::PushID(this);
 
