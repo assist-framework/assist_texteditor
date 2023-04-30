@@ -23,7 +23,7 @@ namespace assist::visual {
 class ImMainWindowEditor : public BaseImExternalMainWindow, public core::DataListener {
 public:
 
-    ImMainWindowEditor(const char * filename, core::BaseTDataContainer<core::TextFile> * d, const std::string & str, bool * o)
+    ImMainWindowEditor(const char * filename, core::BaseTDataContainer<core::TextFile> * d, bool * o)
     : BaseImExternalMainWindow(filename)
     , m_data(d)
     , m_open(o) {
@@ -173,7 +173,7 @@ public:
 
                 if (m_data->getValue().isLoaded()) {
                     m_open = true;
-                    auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(m_data->getValue().getPath().c_str(), false, 25, m_data->getValue().getPath().c_str(), m_data, m_data->getValue().getText(), &m_open);
+                    auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(m_data->getValue().getPath().c_str(), false, 25, m_data->getValue().getPath().c_str(), m_data, &m_open);
                     if (window_glfw==NULL) std::cerr << "Cannot create external glfw window" << std::endl;
                 }
             });
