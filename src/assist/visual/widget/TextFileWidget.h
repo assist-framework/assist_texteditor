@@ -126,12 +126,13 @@ class TextFileWidget : public WidgetData {
 public:
 
     TextFileWidget(core::BaseTDataContainer<core::TextFile> * p)
-    : m_data(p)
+    : WidgetData(p)
+    , m_data(p)
     , m_open(false){
         m_buf.resize(500);
     }
 
-    void draw(float w, float) override {
+    void internal_draw(float w, float) override {
         ImGui::PushItemWidth(w);
         ImGui::PushID(this);
 
