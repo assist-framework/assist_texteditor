@@ -5,8 +5,7 @@
 namespace assist::visual {
 
 int defaultWidgets = WidgetFactory::RegisterClass()
-.add<core::Params<core::TextFile>,TextFileWidget>()
-.add<core::DataNode<core::TextFile>,TextFileWidget>()
+.add<core::TextFile,TextFileWidget>()
 ;
 
 
