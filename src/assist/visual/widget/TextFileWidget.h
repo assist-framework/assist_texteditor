@@ -129,21 +129,23 @@ public:
     : WidgetData(p)
     , m_data(p)
     , m_open(false){
-        m_buf.resize(500);
+//        m_buf.resize(500);
     }
 
-    void internal_draw(float w, float) override {
-        ImGui::PushItemWidth(w);
-        ImGui::PushID(this);
+    unsigned getMinimumHeight() override { return 45; }
 
+    void internal_draw(float /*w*/, float /*h*/) override {
+//        ImGui::PushItemWidth(w);
+//        ImGui::PushID(this);
+
+        m_buf.resize(m_data->getValue().getPath().size()+50);
         strncpy(m_buf.data(),m_data->getValue().getPath().c_str(),m_buf.size());
         if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), ImGuiInputTextFlags_EnterReturnsTrue)) {
             m_data->beginEdit().setPath(m_buf.data());
             m_data->endEdit();
         }
 
-        ImGui::PopID();
-        ImGui::PopItemWidth();
+
 
         if(ImGui::Button("Open"))
         {
@@ -185,7 +187,8 @@ public:
             m_data->endEdit();
         }
 
-
+//        ImGui::PopID();
+//        ImGui::PopItemWidth();
 
 	}
 
