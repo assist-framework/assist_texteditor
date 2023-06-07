@@ -105,7 +105,7 @@ public:
         return true;
     }
 
-    void notify_data(core::TaskEvent::SPtr ev, core::BaseDataContainer * ) {
+    void notify_data(core::TaskEvent::SPtr ) {
         m_data_changed = true;
     }
 
