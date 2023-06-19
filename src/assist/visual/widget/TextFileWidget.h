@@ -105,7 +105,7 @@ public:
         return true;
     }
 
-    void notify_data(core::TaskEvent::SPtr ) {
+    void notify_data(core::TaskEvent::UPtr& ) {
         m_data_changed = true;
     }
 
