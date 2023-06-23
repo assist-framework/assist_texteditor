@@ -8,8 +8,6 @@
 #include <utility>
 
 #include <assist/core/model/Base.h>
-
-#include <assist/core/visual/FlowView.h>
 #include <assist/core/visual/custom_gui/BaseCustomGUI.h>
 #include <assist/core/visual/widget/WidgetFactory.h>
 #include <assist/core/helper/BackTrace.h>
@@ -31,7 +29,7 @@ public:
 
     }
 
-    void draw(FlowView * /*fw*/) override {
+    void draw() override {
 //        const char * fileToEdit = "/home/hadrien/test.cpp";
 //        auto cpos = editor.GetCursorPosition();
 //        ImGui::Text("");
