@@ -28,12 +28,17 @@ public:
     GuiTextEditor()
     : d_filename(initParams(&d_filename,"filename","filename")) {
 //        auto lang = TextEditor::LanguageDefinition::CPlusPlus();
-        d_filename.addCallback([this](){
-            std::ifstream t(d_filename.getValue());
-            std::stringstream buffer;
-            buffer << t.rdbuf();
-            editor.SetText(buffer.str().c_str());
-        });
+        d_filename.addCallback(std::bind(&GuiTextEditor::load_file,this));
+    }
+
+    void load_file() {
+        std::ifstream t(d_filename.getValue());
+        if (! t.is_open()) return;
+
+        std::stringstream buffer;
+        buffer << t.rdbuf();
+        m_last_read = std::filesystem::last_write_time(d_filename.getValue());
+        editor.SetText(buffer.str().c_str());
     }
 
     void draw() override {
@@ -45,12 +50,17 @@ public:
 //            editor.CanUndo() ? "*" : " ",
 //            editor.GetLanguageDefinition().mName.c_str(), fileToEdit);
 
+        if (std::filesystem::exists(d_filename.getValue())) {
+            auto r = std::filesystem::last_write_time(d_filename.getValue());
+            if (r != m_last_read) load_file();
+        }
+
         editor.Render("TextEditor");
-
-
-        std::cout << editor.GetText() << std::endl;
+//        std::cout << editor.GetText() << std::endl;
 	}
 
+private:
+    std::filesystem::file_time_type m_last_read;
     TextEditor editor;
 };
 
