@@ -122,27 +122,29 @@ private:
     bool m_data_changed,m_text_changed;
 };
 
-class TextFileWidget : public WidgetData {
+class TextFileWidget : public TWidgetData<core::TextFile> {
 public:
 
-    TextFileWidget(core::BaseTDataContainer<core::TextFile> * p)
-    : WidgetData(p)
-    , m_data(p)
+    typedef TWidgetData<core::TextFile> Inherit;
+    typedef Inherit::DATA DATA;
+
+    TextFileWidget(typename DATA::WPtr p)
+    : TWidgetData(p)
     , m_open(false){
 //        m_buf.resize(500);
     }
 
     unsigned getMinimumHeight() override { return 45; }
 
-    void internal_draw(float /*w*/, float /*h*/) override {
+    void internal_draw(DATA * data,float /*w*/, float /*h*/) override {
 //        ImGui::PushItemWidth(w);
 //        ImGui::PushID(this);
 
-        m_buf.resize(m_data->getValue().getPath().size()+50);
-        strncpy(m_buf.data(),m_data->getValue().getPath().c_str(),m_buf.size());
+        m_buf.resize(data->getValue().getPath().size()+50);
+        strncpy(m_buf.data(),data->getValue().getPath().c_str(),m_buf.size());
         if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), ImGuiInputTextFlags_EnterReturnsTrue)) {
-            m_data->beginEdit().setPath(m_buf.data());
-            m_data->endEdit();
+            data->beginEdit().setPath(m_buf.data());
+            data->endEdit();
         }
 
 
@@ -164,8 +166,8 @@ public:
             m_openFileDialog.ClearSelected();
             m_openFileDialog.Close();
 
-            m_data->beginEdit().setPath(temp.c_str());
-            m_data->endEdit();
+            data->beginEdit().setPath(temp.c_str());
+            data->endEdit();
         }
         ImGui::SameLine();
         if(ImGui::Button("Edit")) {
@@ -174,18 +176,18 @@ public:
             assist::core::helper::Scheduler::executeLater([=] {
                 if (m_open) return;
 
-                if (m_data->getValue().isLoaded()) {
+                if (data->getValue().isLoaded()) {
                     m_open = true;
-                    auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(m_data->getValue().getPath().c_str(), false, 25,
-                                                                                              m_data, &m_open);
+                    auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(data->getValue().getPath().c_str(), false, 25,
+                                                                                              data, &m_open);
                     if (window_glfw==NULL) std::cerr << "Cannot create external glfw window" << std::endl;
                 }
             });
         }
         ImGui::SameLine();
         if(ImGui::Button("Reload")) {
-            m_data->beginEdit().reload();
-            m_data->endEdit();
+            data->beginEdit().reload();
+            data->endEdit();
         }
 
 //        ImGui::PopID();
@@ -195,7 +197,6 @@ public:
 
 private:
     std::vector<char> m_buf;
-    core::BaseTDataContainer<core::TextFile> * m_data;
     ImGui::FileBrowser m_openFileDialog;
     bool m_open;
 
