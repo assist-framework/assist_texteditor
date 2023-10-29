@@ -8,8 +8,8 @@
 #include <utility>
 
 #include <assist/core/model/Base.h>
-#include <assist/core/visual/custom_gui/BaseCustomGUI.h>
-#include <assist/core/visual/widget/WidgetFactory.h>
+#include <assist/visual/custom_gui/BaseCustomGUI.h>
+#include <assist/visual/widget/WidgetFactory.h>
 #include <assist/core/helper/BackTrace.h>
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/helper/Scheduler.h>

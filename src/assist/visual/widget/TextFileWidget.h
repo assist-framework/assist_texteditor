@@ -8,23 +8,20 @@
 #include <map>
 #include <set>
 #include <memory>
-#include <assist/core/visual/imgui.h>
+#include <assist/visual/imgui.h>
 #include <assist/core/type/TextFile.h>
 #include <imfilebrowser.h>
-#include <assist/core/visual/widget/WidgetFactory.h>
+#include <assist/visual/widget/WidgetFactory.h>
 #include <assist/core/model/DataNode.h>
 #include <assist/visual/GuiTextEditor.h>
-#include <assist/core/visual/ImExternalWindow.h>
-
 
 namespace assist::visual {
-
-
-class ImMainWindowEditor : public BaseImExternalMainWindow {
+#if 0
+class ImMainWindowEditor : public BaseCustomGUI {
 public:
 
     ImMainWindowEditor(const char * filename, core::BaseTDataContainer<core::TextFile>::WPtr d, bool * o)
-    : BaseImExternalMainWindow(filename)
+    : BaseCustomGUI(filename)
     , m_data(d)
     , m_open(o) {
         editor.SetLanguageDefinition(TextEditor::LanguageDefinition::CPlusPlus());
@@ -114,6 +111,7 @@ private:
     bool m_data_changed,m_text_changed;
     long m_last_change;
 };
+#endif
 
 class TextFileWidget : public TWidgetData<core::TextFile> {
 public:
@@ -163,6 +161,8 @@ public:
             data->endEdit();
         }
         ImGui::SameLine();
+
+#if 0
         if(ImGui::Button("Edit")) {
             if (m_open) return;
 
@@ -178,6 +178,8 @@ public:
             });
         }
         ImGui::SameLine();
+#endif
+
         if(ImGui::Button("Reload")) {
             data->beginEdit().reload();
             data->endEdit();
