@@ -171,7 +171,7 @@ public:
 
                 if (data->getValue().isLoaded()) {
                     m_open = true;
-                    auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(data->getValue().getPath().c_str(), false, 25,
+                    auto window_glfw = assist::visual::MainWindow::create<ImMainWindowEditor>(data->getValue().getPath().c_str(), 25,
                                                                                               m_data, &m_open);
                     if (window_glfw==NULL) std::cerr << "Cannot create external glfw window" << std::endl;
                 }
