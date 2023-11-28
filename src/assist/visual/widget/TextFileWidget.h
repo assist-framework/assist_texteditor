@@ -113,29 +113,31 @@ private:
 };
 #endif
 
-class TextFileWidget : public TWidgetData<core::TextFile> {
+class TextFileWidget : public WidgetData {
 public:
 
-    typedef TWidgetData<core::TextFile> Inherit;
-    typedef Inherit::DATA DATA;
-
-    TextFileWidget(typename DATA::WPtr p)
-    : TWidgetData(p)
+    TextFileWidget(core::BaseDataContainer::WPtr d)
+    : WidgetData(d)
     , m_open(false){
 //        m_buf.resize(500);
     }
 
     unsigned getMinimumHeight() override { return 45; }
 
-    void internal_draw(DATA * data,float /*w*/, float /*h*/) override {
+    void draw(float /*w*/, float /*h*/) override {
+        const core::TextFile * data = getValue<core::TextFile>();
+        if (!data) return;
+
 //        ImGui::PushItemWidth(w);
 //        ImGui::PushID(this);
 
-        m_buf.resize(data->getValue().getPath().size()+50);
-        strncpy(m_buf.data(),data->getValue().getPath().c_str(),m_buf.size());
+        m_buf.resize(data->getPath().size()+50);
+        strncpy(m_buf.data(),data->getPath().c_str(),m_buf.size());
         if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), ImGuiInputTextFlags_EnterReturnsTrue)) {
-            data->beginEdit().setPath(m_buf.data());
-            data->endEdit();
+            if (auto d = beginEdit<core::TextFile>()) {
+                d->setPath(m_buf.data());
+                endEdit();
+            }
         }
 
 
@@ -157,8 +159,10 @@ public:
             m_openFileDialog.ClearSelected();
             m_openFileDialog.Close();
 
-            data->beginEdit().setPath(temp.c_str());
-            data->endEdit();
+            if (auto d = beginEdit<core::TextFile>()) {
+                d->setPath(temp.c_str());
+                endEdit();
+            }
         }
         ImGui::SameLine();
 
@@ -181,8 +185,10 @@ public:
 #endif
 
         if(ImGui::Button("Reload")) {
-            data->beginEdit().reload();
-            data->endEdit();
+            if (auto d = beginEdit<core::TextFile>()) {
+                d->reload();
+                endEdit();
+            }
         }
 
 //        ImGui::PopID();
