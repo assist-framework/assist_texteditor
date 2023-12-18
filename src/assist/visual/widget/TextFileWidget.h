@@ -193,7 +193,6 @@ public:
 
 //        ImGui::PopID();
 //        ImGui::PopItemWidth();
-
 	}
 
 private:
