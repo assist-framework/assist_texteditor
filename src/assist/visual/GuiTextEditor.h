@@ -41,7 +41,7 @@ public:
         editor.SetText(buffer.str().c_str());
     }
 
-    void draw() override {
+    void draw(MainWindow *) override {
 //        const char * fileToEdit = "/home/hadrien/test.cpp";
 //        auto cpos = editor.GetCursorPosition();
 //        ImGui::Text("");
