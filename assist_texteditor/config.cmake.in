@@ -6,4 +6,4 @@
 
 find_package(assist_core REQUIRED)
 find_package(assist_imgui REQUIRED)
-find_package(imguicolortextedit REQUIRED)
+find_package(ImGuiColorTextEdit REQUIRED)
