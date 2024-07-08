@@ -113,11 +113,11 @@ private:
 };
 #endif
 
-class TextFileWidget : public WidgetData {
+class TextFileWidget : public WidgetData<core::TextFile> {
 public:
 
     TextFileWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData(d)
+    : WidgetData<core::TextFile>(d)
     , m_open(false){
 //        m_buf.resize(500);
     }
@@ -125,7 +125,7 @@ public:
     unsigned getMinimumHeight() override { return 45; }
 
     void draw(float /*w*/, float /*h*/) override {
-        const core::TextFile * data = getValue<core::TextFile>();
+        const core::TextFile * data = this->getValue();
         if (!data) return;
 
 //        ImGui::PushItemWidth(w);
@@ -134,9 +134,9 @@ public:
         m_buf.resize(data->getPath().size()+50);
         strncpy(m_buf.data(),data->getPath().c_str(),m_buf.size());
         if (ImGui::InputText(" ", m_buf.data(), m_buf.size(), ImGuiInputTextFlags_EnterReturnsTrue)) {
-            if (auto d = beginEdit<core::TextFile>()) {
+            if (auto d = this->beginEdit()) {
                 d->setPath(m_buf.data());
-                endEdit();
+                this->endEdit();
             }
         }
 
@@ -159,9 +159,9 @@ public:
             m_openFileDialog.ClearSelected();
             m_openFileDialog.Close();
 
-            if (auto d = beginEdit<core::TextFile>()) {
+            if (auto d = this->beginEdit()) {
                 d->setPath(temp.c_str());
-                endEdit();
+                this->endEdit();
             }
         }
         ImGui::SameLine();
@@ -185,9 +185,9 @@ public:
 #endif
 
         if(ImGui::Button("Reload")) {
-            if (auto d = beginEdit<core::TextFile>()) {
+            if (auto d = this->beginEdit()) {
                 d->reload();
-                endEdit();
+                this->endEdit();
             }
         }
 
