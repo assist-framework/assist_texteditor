@@ -113,11 +113,11 @@ private:
 };
 #endif
 
-class TextFileWidget : public WidgetData<core::TextFile> {
+class TextFileWidget : public TBaseWidgetData<core::TextFile> {
 public:
 
-    TextFileWidget(core::BaseDataContainer::WPtr d)
-    : WidgetData<core::TextFile>(d)
+    TextFileWidget(core::Base::SPtr d)
+    : TBaseWidgetData<core::TextFile>(d)
     , m_open(false){
 //        m_buf.resize(500);
     }
