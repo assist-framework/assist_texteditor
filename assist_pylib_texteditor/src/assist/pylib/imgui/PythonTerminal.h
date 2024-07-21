@@ -47,13 +47,13 @@ public:
         m_text_changed = false;
     }
 
-    void loadFromXml(core::helper::TreeElement::SPtr e) override {
-        visual::BaseCustomGUI::loadFromXml(e);
-    }
+//    void loadFromXml(core::helper::TreeElement::SPtr e) override {
+//        visual::BaseCustomGUI::loadFromXml(e);
+//    }
 
-    void saveToXml(core::helper::TreeElement::SPtr e) override {
-        visual::BaseCustomGUI::saveToXml(e);
-    }
+//    void saveToXml(core::helper::TreeElement::SPtr e) override {
+//        visual::BaseCustomGUI::saveToXml(e);
+//    }
 
     void draw_menu(visual::MainWindow * mw) override {
         bool setSize = false;
