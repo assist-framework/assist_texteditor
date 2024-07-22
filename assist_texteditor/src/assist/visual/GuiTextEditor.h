@@ -38,8 +38,10 @@ public:
         std::stringstream buffer;
         buffer << t.rdbuf();
         m_last_read = std::filesystem::last_write_time(d_filename.getValue());
+        m_edited = false;
         editor.SetText(buffer.str().c_str());
         t.close();;
+
     }
 
     void save_file() {
@@ -47,6 +49,8 @@ public:
         if (! t.is_open()) return;
 
         t<<editor.GetText();
+        m_last_read = std::filesystem::last_write_time(d_filename.getValue());
+        m_edited = false;
         t.close();;
     }
 
@@ -79,8 +83,8 @@ public:
                     ImGui::EndMenu();
                 }
                 std::string fn = d_filename.getValue().c_str();
-                if (m_edited) fn+= "*";
-                ImGui::Text("%s",fn.c_str());
+                if (m_edited) ImGui::TextColored(ImVec4(255,0,0,255),"%s",fn.c_str());
+                else ImGui::TextColored(ImVec4(0,255,0,255),"%s",fn.c_str());
             }
         }
         ImGui::End();
@@ -91,10 +95,16 @@ public:
         }
 
         editor.Render("TextEditor");
-        m_edited = editor.IsTextChanged();
+        if (editor.IsTextChanged()) m_edited = true;
 //        std::cout << editor.GetText() << std::endl;
         ImGui::PopID();
 	}
+
+    void testKeys() override {
+        if(testCtrl_plus_Key(ImGuiKey_S)) {
+            save_file();
+        }
+    }
 
 private:
     std::filesystem::file_time_type m_last_read;
