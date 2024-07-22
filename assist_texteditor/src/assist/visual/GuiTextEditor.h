@@ -39,6 +39,15 @@ public:
         buffer << t.rdbuf();
         m_last_read = std::filesystem::last_write_time(d_filename.getValue());
         editor.SetText(buffer.str().c_str());
+        t.close();;
+    }
+
+    void save_file() {
+        std::ofstream t(d_filename.getValue());
+        if (! t.is_open()) return;
+
+        t<<editor.GetText();
+        t.close();;
     }
 
     void draw(MainWindow *) override {
@@ -50,18 +59,47 @@ public:
 //            editor.CanUndo() ? "*" : " ",
 //            editor.GetLanguageDefinition().mName.c_str(), fileToEdit);
 
+        ImGuiID id((size_t) this);
+        ImGui::PushID(id);
+        ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_MenuBar;
+        float height = ImGui::GetFrameHeight();
+        if (ImGui::BeginViewportSideBar("##SecondaryMenuBar", NULL, ImGuiDir_Down, height, window_flags)) {
+            if (ImGui::BeginMenuBar()) {
+                if (ImGui::BeginMenu("File")) {
+                    if (ImGui::MenuItem("Reload"))
+                    {
+                        load_file();
+                    }
+
+                    if (ImGui::MenuItem("Save"))
+                    {
+                        save_file();
+                    }
+
+                    ImGui::EndMenu();
+                }
+                std::string fn = d_filename.getValue().c_str();
+                if (m_edited) fn+= "*";
+                ImGui::Text("%s",fn.c_str());
+            }
+        }
+        ImGui::End();
+
         if (std::filesystem::exists(d_filename.getValue())) {
             auto r = std::filesystem::last_write_time(d_filename.getValue());
-            if (r != m_last_read) load_file();
+            if (r != m_last_read) m_edited = true;
         }
 
         editor.Render("TextEditor");
+        m_edited = editor.IsTextChanged();
 //        std::cout << editor.GetText() << std::endl;
+        ImGui::PopID();
 	}
 
 private:
     std::filesystem::file_time_type m_last_read;
     TextEditor editor;
+    bool m_edited;
 };
 
 }
