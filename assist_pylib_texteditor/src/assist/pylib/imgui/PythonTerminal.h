@@ -11,6 +11,7 @@
 #include <fstream>
 #include <imfilebrowser.h>
 #include <TextEditor.h>
+#include <assist/visual/Utils.h>
 
 #define BUFFER_SIZE 4086
 
@@ -40,6 +41,8 @@ public:
             buffer << t.rdbuf();
             editor.SetText(buffer.str().c_str());
             m_text_changed = false;
+
+            execute_script();
         });
 
         m_openFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
@@ -223,8 +226,22 @@ public:
             doSaveAs();
         }
 
+        ImGui::SameLine();
+        if (! d_script.getValue().empty()) {
+            if (m_text_changed) ImGui::TextColored(ImVec4(255,0,0,255),"%s",d_script.getValue().c_str());
+            else ImGui::TextColored(ImVec4(0,255,0,255),"%s",d_script.getValue().c_str());
+        }
+    }
 
-
+    void testKeys() override {
+        if(visual::testCtrl_plus_Key(ImGuiKey_S)) {
+            if (! d_script.getValue().empty()) {
+                doSave(d_script.getValue());
+            }
+        } else if(visual::testCtrl_plus_Key(ImGuiKey_R)) {
+            execute_script();
+            m_ask_scroll = true;
+        }
     }
 
     void load_file(const std::string & path) {

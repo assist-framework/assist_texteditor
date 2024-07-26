@@ -7,6 +7,7 @@
 #include <assist/core/Context.h>
 #include <assist/pylib/task/PyExecuteString.h>
 #include <TextEditor.h>
+#include <assist/pylib/task/PyExecuteFunction.h>
 
 #define BUFFER_SIZE 4086
 
@@ -26,6 +27,36 @@ public:
 
     void update_widget() {
         PyExecuteString * node = getThis();
+        if (editor.IsTextChanged()) {
+            node->d_string.setValue(editor.GetText());
+        } else if (node->d_string.getNumberOfModification() != m_nmodifs) {
+            editor.SetText(node->d_string.getValue().c_str());
+        }
+
+        m_nmodifs = node->d_string.getNumberOfModification();
+    }
+
+private:
+    TextEditor editor;
+    unsigned m_nmodifs;
+};
+
+
+class PythonExecuteFunctionWidget : public visual::TBaseWidget<PyExecuteFunction> {
+public:
+
+    PythonExecuteFunctionWidget(core::Base::SPtr d)
+    : visual::TBaseWidget<PyExecuteFunction>(d)
+    , m_nmodifs(0) {}
+
+
+    void draw(float w, float h) {
+        ImGui::Text("%s",getThis()->getHeader().c_str());
+        editor.Render("TextEditor",ImVec2(w,h));
+    }
+
+    void update_widget() {
+        PyExecuteFunction * node = getThis();
         if (editor.IsTextChanged()) {
             node->d_string.setValue(editor.GetText());
         } else if (node->d_string.getNumberOfModification() != m_nmodifs) {
