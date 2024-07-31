@@ -29,11 +29,11 @@ public:
         PyExecuteString * node = getThis();
         if (editor.IsTextChanged()) {
             node->d_string.setValue(editor.GetText());
-        } else if (node->d_string.getNumberOfModification() != m_nmodifs) {
+        } else if (node->d_string.getNbModification() != m_nmodifs) {
             editor.SetText(node->d_string.getValue().c_str());
         }
 
-        m_nmodifs = node->d_string.getNumberOfModification();
+        m_nmodifs = node->d_string.getNbModification();
     }
 
 private:
@@ -59,11 +59,11 @@ public:
         PyExecuteFunction * node = getThis();
         if (editor.IsTextChanged()) {
             node->d_string.setValue(editor.GetText());
-        } else if (node->d_string.getNumberOfModification() != m_nmodifs) {
+        } else if (node->d_string.getNbModification() != m_nmodifs) {
             editor.SetText(node->d_string.getValue().c_str());
         }
 
-        m_nmodifs = node->d_string.getNumberOfModification();
+        m_nmodifs = node->d_string.getNbModification();
     }
 
 private:

@@ -35,7 +35,7 @@ public:
         auto data = m_data.lock();
         if (!data) return;
 
-        m_data_changed = data->getNumberOfModification() == m_last_change;
+        m_data_changed = data->getNbModification() == m_last_change;
 
         auto & io = ImGui::GetIO();
         if (io.KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_S)) {
@@ -80,7 +80,7 @@ public:
         editor.SetText(d->getValue().getText());
         m_data_changed = false;
         m_text_changed = false;
-        m_last_change = d->getNumberOfModification();
+        m_last_change = d->getNbModification();
     }
 
     void apply_to_data(core::BaseTDataContainer<core::TextFile> * d) {
@@ -89,7 +89,7 @@ public:
         d->endEdit();
         m_data_changed = false;
         m_text_changed = false;
-        m_last_change = d->getNumberOfModification();
+        m_last_change = d->getNbModification();
     }
 
     void save_to_file(core::BaseTDataContainer<core::TextFile> * d) {
