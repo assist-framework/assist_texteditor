@@ -63,8 +63,8 @@ public:
 //            editor.CanUndo() ? "*" : " ",
 //            editor.GetLanguageDefinition().mName.c_str(), fileToEdit);
 
-        ImGuiID id((size_t) this);
-        ImGui::PushID(id);
+        // ImGuiID id((size_t) this);
+        // ImGui::PushID(id);
         ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_MenuBar;
         float height = ImGui::GetFrameHeight();
         if (ImGui::BeginViewportSideBar("##SecondaryMenuBar", NULL, ImGuiDir_Down, height, window_flags)) {
@@ -85,8 +85,11 @@ public:
                 std::string fn = d_filename.getValue().c_str();
                 if (m_edited) ImGui::TextColored(ImVec4(255,0,0,255),"%s",fn.c_str());
                 else ImGui::TextColored(ImVec4(0,255,0,255),"%s",fn.c_str());
+
+                ImGui::EndMenuBar();
             }
         }
+        // ImGui::PopID();
         ImGui::End();
 
         if (std::filesystem::exists(d_filename.getValue())) {
@@ -97,8 +100,7 @@ public:
         editor.Render("TextEditor");
         if (editor.IsTextChanged()) m_edited = true;
 //        std::cout << editor.GetText() << std::endl;
-        ImGui::PopID();
-	}
+    }
 
     void testKeys() override {
         if(testCtrl_plus_Key(ImGuiKey_S)) {
