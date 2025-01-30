@@ -32,6 +32,7 @@ public:
         m_buf.resize(BUFFER_SIZE);
         m_ask_focus = false;
         m_ask_scroll = false;
+        m_ask_endline = false;
 
         d_script.addCallback([this](){
             std::ifstream t(d_script.getValue());
@@ -89,12 +90,28 @@ public:
             visual::Splitter("##PythonSplitterScript", true, 4.0f, &m_width, &m_right_width, 200.0f, 10.0f);
             m_right_width=ImGui::GetContentRegionAvail().x - m_width - 10;
 
-            ImGui::BeginChild("PythonLogConsol", ImVec2(m_width,0),false);
+
+            ImGui::BeginChild("PythonLogConsol", ImVec2(m_width,m_height),false,ImGuiWindowFlags_HorizontalScrollbar);
                 showTerminal();
             ImGui::EndChild();
             ImGui::SameLine();
             ImGui::BeginChild("PythonLogScript", ImVec2(m_right_width,0),false);
-                showScriptFile();
+
+                ImGui::BeginTabBar("AdditionalView",ImGuiTabBarFlags_Reorderable);
+                if (ImGui::BeginTabItem("script")) {
+                    showScriptFile();
+                    ImGui::EndTabItem();
+                }
+
+                if (ImGui::BeginTabItem("variables")) {
+                    showVariablesFile();
+                    ImGui::EndTabItem();
+                }
+
+
+                ImGui::EndTabBar();
+
+
             ImGui::EndChild();
         ImGui::EndChild();
 
@@ -120,20 +137,22 @@ public:
             PythonTerminal* terminal = (PythonTerminal*)data->UserData;
             if (terminal->m_ask_scroll) {
                 data->CursorPos = data->BufTextLen;
-                terminal->m_ask_scroll = false;//it will be reset later
+                terminal->m_ask_scroll = false;
             }
             return 0;
         };
 
         ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,255,0,255));
         ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(0,0,0,255));
-        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_ReadOnly | ImGuiInputTextFlags_CallbackAlways | ImGuiInputTextFlags_NoHorizontalScroll;
 
-        ImGui::InputTextMultiline("TerminalLog", (char*) m_terminal.str().c_str(),
-                                  m_terminal.str().size(), ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y), input_text_flags, log_input_callback ,this);
+        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_ReadOnly | ImGuiInputTextFlags_CallbackAlways;
+
+        auto sz = ImGui::CalcTextSize(m_terminal.str().c_str());
+
+        ImGui::InputTextMultiline("##TerminalLog", (char*) m_terminal.str().c_str(),
+                                  m_terminal.str().size(), ImVec2(sz.x+20,ImGui::GetContentRegionAvail().y), input_text_flags, log_input_callback ,this);
         if (m_ask_scroll) {
             ImGui::SetKeyboardFocusHere(-1); // Auto focus previous widget
-//            ImGui::SetScrollHereY(1.0f);
         }
 
         ImGui::PopStyleColor();
@@ -144,6 +163,55 @@ public:
 //            ImGui::SetScrollHereY(1.0f);
 //            std::cout << "SCROLL" << std::endl;
 //        }
+    }
+
+    void showVariablesFile() {
+        PyObject *main = PyImport_AddModule("__main__");
+        PyObject *globals_dict = PyModule_GetDict(main);
+
+        // Récupérer les clés (noms des variables)
+        PyObject* keys = PyDict_Keys(globals_dict);
+        if (!keys) {
+            std::cerr << "Erreur : Impossible d'obtenir les clés du dictionnaire global.\n";
+            return;
+        }
+
+        // Parcourir toutes les variables
+        Py_ssize_t size = PyList_Size(keys);
+        for (Py_ssize_t i = 0; i < size; i++) {
+            PyObject* key = PyList_GetItem(keys, i);  // Récupérer le nom de la variable
+            PyObject* value = PyDict_GetItem(globals_dict, key);  // Récupérer la valeur associée
+
+            if (PyUnicode_Check(key)) {  // Vérifier si c'est une chaîne de caractères
+                std::string var_name = PyUnicode_AsUTF8(key);
+
+                // Récupérer le type de la variable
+                PyObject* type_obj = PyObject_Type(value);
+                std::string type_name = "<unknown>";
+                if (type_obj) {
+                    PyObject* type_str = PyObject_GetAttrString(type_obj, "__name__");  // Obtenir le nom du type
+                    if (type_str && PyUnicode_Check(type_str)) {
+                        type_name = PyUnicode_AsUTF8(type_str);
+                    }
+                    Py_DECREF(type_str);
+                    Py_DECREF(type_obj);
+                }
+
+                // Convertir la valeur en string pour affichage
+                std::string var_value = value ? PyUnicode_AsUTF8(PyObject_Repr(value)) : "<null>";
+
+                std::string text = var_name + " (" + type_name + ") = " + var_value;
+                if (ImGui::Selectable(text.c_str())) {
+                    m_buf.clear();
+                    m_buf.resize(BUFFER_SIZE);
+                    strncpy(m_buf.data(),var_name.data(),var_name.size());
+                    m_ask_focus = true;
+                    m_ask_endline = true;
+                }
+            }
+        }
+
+        Py_DECREF(keys);
     }
 
     void showScriptFile() {
@@ -300,6 +368,7 @@ public:
                 strncpy(m_buf.data(),m_history[m_id].data(),m_history[m_id].size());
             }
             m_ask_focus = true;
+            m_ask_endline = true;
             ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, ImGuiInputTextFlags_ReadOnly);
             return;
         }
@@ -316,6 +385,7 @@ public:
                 strncpy(m_buf.data(),m_history[m_id].data(),m_history[m_id].size());
             }
             m_ask_focus = true;
+            m_ask_endline = true;
             ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, ImGuiInputTextFlags_ReadOnly);
             return;
         }
@@ -324,6 +394,7 @@ public:
             doCompletion();
             ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, ImGuiInputTextFlags_ReadOnly);
             m_ask_focus = true;
+            m_ask_endline = true;
             return;
         }
 
@@ -334,10 +405,10 @@ public:
 
         auto input_callback = [](ImGuiInputTextCallbackData * data) -> int {
             PythonTerminal* terminal = (PythonTerminal*)data->UserData;
-            // if (terminal->m_ask_focus) {
-                // data->CursorPos = data->BufTextLen;
-                // terminal->m_ask_focus=false;
-            // }
+            if (terminal->m_ask_endline) {
+                data->CursorPos = data->BufTextLen;
+                terminal->m_ask_endline=false;
+            }
 
             terminal->m_cursorPos = data->CursorPos;
 
@@ -345,15 +416,16 @@ public:
         };
 
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_NoHorizontalScroll | ImGuiInputTextFlags_AllowTabInput | ImGuiInputTextFlags_CallbackAlways | ImGuiInputTextFlags_AutoSelectAll;
-        if (ImGui::InputTextMultiline("##", m_buf.data(), m_buf.size(), size, input_text_flags, input_callback ,this)) {
+        if (ImGui::InputTextMultiline("##PythonPrompt", m_buf.data(), m_buf.size(), size, input_text_flags, input_callback ,this)) {
             execute_command();
             m_ask_focus = true;
             m_ask_scroll = true;
         }
 
         if (!m_ask_scroll && m_ask_focus) {
-            ImGui::SetKeyboardFocusHere(-1); // Auto focus previous widget
-            m_ask_focus = false;
+            ImGuiID id = ImGui::GetID("##PythonPrompt");
+            if (ImGui::GetActiveID() == id) m_ask_focus = false;
+            ImGui::ActivateItemByID(id);
         }
 
     }
@@ -591,6 +663,7 @@ private:
     unsigned m_id;
     bool m_ask_focus;
     bool m_ask_scroll;
+    bool m_ask_endline;
     bool m_text_changed;
     int m_cursorPos;
 
