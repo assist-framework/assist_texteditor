@@ -166,8 +166,17 @@ public:
     }
 
     void showVariablesFile() {
-        PyObject *main = PyImport_AddModule("__main__");
-        PyObject *globals_dict = PyModule_GetDict(main);
+        PyObject *pName = PyUnicode_FromString("__main__");
+        if (pName == NULL) return ;
+
+        PyObject *pModule = PyImport_Import(pName);
+        Py_XDECREF(pName);
+
+
+        // PyObject *main = PyImport_AddModule("__main__");
+        // if (!main) return;
+
+        PyObject *globals_dict = PyModule_GetDict(pModule);
 
         // Récupérer les clés (noms des variables)
         PyObject* keys = PyDict_Keys(globals_dict);
