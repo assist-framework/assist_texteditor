@@ -133,36 +133,40 @@ public:
     }
 
     void showTerminal() {
-        auto log_input_callback = [](ImGuiInputTextCallbackData * data) -> int {
-            PythonTerminal* terminal = (PythonTerminal*)data->UserData;
-            if (terminal->m_ask_scroll) {
-                data->CursorPos = data->BufTextLen;
-                terminal->m_ask_scroll = false;
-            }
-            return 0;
-        };
+        //        ImGui::Text("%s",m_terminal.str().c_str());
+
+
+        // auto log_input_callback = [](ImGuiInputTextCallbackData * data) -> int {
+        //     PythonTerminal* terminal = (PythonTerminal*)data->UserData;
+        //     if (terminal->m_ask_scroll) {
+        //         data->CursorPos = data->BufTextLen;
+        //         terminal->m_ask_scroll = false;
+        //     }
+        //     return 0;
+        // };
 
         ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,255,0,255));
         ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(0,0,0,255));
 
-        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_ReadOnly | ImGuiInputTextFlags_CallbackAlways;
+        ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_ReadOnly | ImGuiInputTextFlags_NoHorizontalScroll;
 
         auto sz = ImGui::CalcTextSize(m_terminal.str().c_str());
+        double x_size = std::max(sz.x+20,ImGui::GetContentRegionAvail().x);
 
         ImGui::InputTextMultiline("##TerminalLog", (char*) m_terminal.str().c_str(),
-                                  m_terminal.str().size(), ImVec2(sz.x+20,ImGui::GetContentRegionAvail().y), input_text_flags, log_input_callback ,this);
+                                  m_terminal.str().size(), ImVec2(x_size,sz.y+20), input_text_flags);
+        // if (m_ask_scroll) {
+        //     ImGui::SetKeyboardFocusHere(-1); // Auto focus previous widget
+        // }
+
+        ImGui::PopStyleColor();
+        ImGui::PopStyleColor();
+
+
         if (m_ask_scroll) {
-            ImGui::SetKeyboardFocusHere(-1); // Auto focus previous widget
+            ImGui::SetScrollHereY(1.0f);
+            m_ask_scroll = false;
         }
-
-        ImGui::PopStyleColor();
-        ImGui::PopStyleColor();
-
-//        ImGui::Text("%s",m_terminal.str().c_str());
-//        if (m_ask_scroll) {
-//            ImGui::SetScrollHereY(1.0f);
-//            std::cout << "SCROLL" << std::endl;
-//        }
     }
 
     void showVariablesFile() {
@@ -356,18 +360,7 @@ public:
 
 
     void showPrompt() {
-
         ImVec2 size(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
-//        ImVec2 size(0,0);
-
-
-//        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Enter)) {
-//            execute_command();
-//            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, input_text_flags);
-//            m_ask_focus = true;
-//            m_ask_scroll = true;
-//            return;
-//        }
 
         if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
             if (m_id) m_id--;
@@ -401,9 +394,9 @@ public:
 
         if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Space)) {
             doCompletion();
-            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, ImGuiInputTextFlags_ReadOnly);
             m_ask_focus = true;
             m_ask_endline = true;
+            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, ImGuiInputTextFlags_ReadOnly);
             return;
         }
 
@@ -554,23 +547,38 @@ public:
         m_buf.resize(BUFFER_SIZE);
     }
 
+    unsigned extractLastCommand(const std::string& input) {
+        bool insideSingleQuote = false;  // Pour les guillemets simples
+        bool insideDoubleQuote = false;  // Pour les guillemets doubles
+        size_t startPos = input.length();  // Position de départ pour la dernière commande
+
+        // On parcourt la chaîne de droite à gauche
+        for (size_t i = input.length(); i > 0; --i) {
+            char c = input[i - 1];
+
+            // Gérer l'entrée dans une chaîne de caractères
+            if (c == '"' && !insideSingleQuote) {
+                insideDoubleQuote = !insideDoubleQuote;
+            } else if (c == '\'' && !insideDoubleQuote) {
+                insideSingleQuote = !insideSingleQuote;
+            }
+
+            // Si on est en dehors des guillemets et qu'on rencontre un séparateur, on marque la position
+            if (!insideSingleQuote && !insideDoubleQuote && (c == ' ' || c == '=')) {
+                startPos = i;  // On marque cette position comme début de la commande
+                break;
+            }
+        }
+
+        // Retourne la sous-chaîne depuis le début de la dernière commande
+        return 0;
+    }
+
     void doCompletion() {
-        std::string str(m_buf.data());
-
-
-////        std::regex rgx("\\s+");
-//        std::regex rgx(" +(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
-//        std::sregex_token_iterator iter(str.begin(),str.end(),rgx,-1);
-//        std::sregex_token_iterator end;
-
-//        std::sregex_token_iterator itend;
-
-//        while (iter != end) {
-//            itend=iter;
-//            ++iter;
-//        }
-
-//        std::cout << *itend << '\n';
+        std::string prompt(m_buf.data());
+        if (m_cursorPos < prompt.size()) prompt = prompt.substr(0,m_cursorPos);
+        unsigned startPos = extractLastCommand(prompt);
+        std::string str = prompt.substr(startPos);
 
         size_t npos = str.find_last_of('.');
         if (npos==std::string::npos) return;
@@ -598,48 +606,52 @@ public:
             return;
         }
 
-        PyObject * res = PyRun_String(command.c_str(), Py_eval_input, pDict, pDict);
-
+        PyObject *res = PyRun_String(command.c_str(), Py_eval_input, pDict, pDict);
 
         std::vector<std::string> candidates;
+        std::vector<bool> isfonction;
         if (res) {
-            PyObject * resDict = PyObject_GenericGetDict(res,NULL);
+            PyObject *resDict = PyObject_GenericGetDict(res, NULL);
 
-            if (PyDict_Size(resDict)>0) {
+            if (PyDict_Size(resDict) > 0) {
                 PyObject *pKey = nullptr, *pValue = nullptr;
                 for (Py_ssize_t i = 0; PyDict_Next(resDict, &i, &pKey, &pValue);) {
                     std::string fct_name(PyUnicode_AsUTF8(pKey));
-                    if (fct_name.substr(0,subcmd.size()) == subcmd) {
+                    if (fct_name.substr(0, subcmd.size()) == subcmd) {
                         candidates.push_back(fct_name);
+                        isfonction.push_back(PyCallable_Check(pValue));
                     }
                 }
             } else {
                 PyObject *pKey = nullptr, *pValue = nullptr;
                 for (Py_ssize_t i = 0; PyDict_Next(Py_TYPE(res)->tp_dict, &i, &pKey, &pValue);) {
                     std::string fct_name(PyUnicode_AsUTF8(pKey));
-                    if (fct_name.substr(0,subcmd.size()) == subcmd) {
+                    if (fct_name.substr(0, subcmd.size()) == subcmd) {
                         candidates.push_back(fct_name);
+                        isfonction.push_back(PyCallable_Check(pValue));
                     }
                 }
             }
         }
 
         if (candidates.size() == 0) return;
-        else if (candidates.size() == 1) subcmd = candidates[0];
-        else {
+        else if (candidates.size() == 1) {
+            subcmd = candidates[0];
+        } else {
             m_terminal << "Completion candidates are = " << std::endl;
-            for (unsigned i=0;i<candidates.size();i++) {
-                m_terminal << "-" << candidates[i] << std::endl;
+            for (unsigned i = 0; i < candidates.size(); i++) {
+                if (isfonction[i]) m_terminal << "-" << candidates[i] << "(...)" << std::endl;
+                else m_terminal << "\t" << candidates[i] << std::endl;
             }
 
-            subcmd = candidates[0].substr(0,getMatchedLen(candidates));
+            // Affichage de la première complétion possible
+            subcmd = candidates[0].substr(0, getMatchedLen(candidates));
         }
 
-
-        std::string full_command = command + "." + subcmd;
+        std::string full_command = prompt.substr(0,startPos) + command + "." + subcmd;
         m_buf.clear();
         m_buf.resize(BUFFER_SIZE);
-        strncpy(m_buf.data(),full_command.data(),full_command.size());
+        strncpy(m_buf.data(), full_command.data(), full_command.size());
 
         m_ask_scroll = true;
     }
