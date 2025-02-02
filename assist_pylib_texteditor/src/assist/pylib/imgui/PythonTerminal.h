@@ -550,7 +550,6 @@ public:
     unsigned extractLastCommand(const std::string& input) {
         bool insideSingleQuote = false;  // Pour les guillemets simples
         bool insideDoubleQuote = false;  // Pour les guillemets doubles
-        size_t startPos = input.length();  // Position de départ pour la dernière commande
 
         // On parcourt la chaîne de droite à gauche
         for (size_t i = input.length(); i > 0; --i) {
@@ -565,8 +564,7 @@ public:
 
             // Si on est en dehors des guillemets et qu'on rencontre un séparateur, on marque la position
             if (!insideSingleQuote && !insideDoubleQuote && (c == ' ' || c == '=')) {
-                startPos = i;  // On marque cette position comme début de la commande
-                break;
+                return i;  // On marque cette position comme début de la commande
             }
         }
 
@@ -576,7 +574,7 @@ public:
 
     void doCompletion() {
         std::string prompt(m_buf.data());
-        if (m_cursorPos < prompt.size()) prompt = prompt.substr(0,m_cursorPos);
+        if (m_cursorPos < (int) prompt.size()) prompt = prompt.substr(0,m_cursorPos);
         unsigned startPos = extractLastCommand(prompt);
         std::string str = prompt.substr(startPos);
 
