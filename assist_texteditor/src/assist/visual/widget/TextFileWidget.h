@@ -12,7 +12,7 @@
 #include <assist/core/type/TextFile.h>
 #include <imfilebrowser.h>
 #include <assist/visual/widget/WidgetFactory.h>
-#include <assist/core/model/DataNode.h>
+#include <assist/core/model/nodes/DataNode.h>
 #include <assist/visual/GuiTextEditor.h>
 
 namespace assist::visual {
