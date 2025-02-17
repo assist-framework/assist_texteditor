@@ -23,10 +23,10 @@ namespace assist::visual {
 class GuiTextEditor: public BaseCustomGUI {
 public:
 
-    Params<std::string> d_filename;
+    Data<std::string> d_filename;
 
     GuiTextEditor()
-    : d_filename(initParams(&d_filename,"filename","filename")) {
+    : d_filename(initData(&d_filename,"filename","filename")) {
 //        auto lang = TextEditor::LanguageDefinition::CPlusPlus();
         d_filename.addCallback(std::bind(&GuiTextEditor::load_file,this));
     }
