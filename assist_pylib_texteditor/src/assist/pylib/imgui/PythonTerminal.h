@@ -20,10 +20,10 @@ namespace assist::pylib {
 class PythonTerminal : public visual::MenuBarItem, public visual::BaseCustomGUI {
 public:
 
-    Data<core::Filename> d_script;
+    Params<core::Filename> d_script;
 
     PythonTerminal()
-    : d_script(initData(&d_script,"script","script saved"))
+    : d_script(initParams(&d_script,"script","script saved"))
     , m_show_terminal(false) {
         m_width = 400;
         m_height = 500;
