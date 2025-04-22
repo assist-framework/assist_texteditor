@@ -17,13 +17,14 @@
 
 namespace assist::pylib {
 
-class PythonTerminal : public visual::MenuBarItem, public visual::BaseCustomGUI {
+class PythonTerminal : public visual::MenuBarItem, core::ParamsContainer {
 public:
 
     Params<core::Filename> d_script;
 
     PythonTerminal()
-    : d_script(initParams(&d_script,"script","script saved"))
+    : visual::MenuBarItem("Python")
+    , d_script(initParams(&d_script,"script","script saved"))
     , m_show_terminal(false) {
         m_width = 400;
         m_height = 500;
@@ -49,6 +50,7 @@ public:
         m_openFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
         m_saveAsFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
         m_text_changed = false;
+        m_setSize = false;
     }
 
 //    void loadFromXml(core::helper::TreeElement::SPtr e) override {
@@ -59,30 +61,30 @@ public:
 //        visual::BaseCustomGUI::saveToXml(e);
 //    }
 
-    void draw_menu(visual::MainWindow * mw) override {
-        bool setSize = false;
-        if (ImGui::MenuItem("Python")) {
-            m_show_terminal = true;
-            setSize = true;
-        }
+    void select() override {
+        m_show_terminal = true;
+        m_setSize = true;
+    }
 
+    void update() override {
         if (m_show_terminal) {
             ImGui::Begin("PythonTerminal",&m_show_terminal);
 
             ImGuiID id((long) this);
 
-            if (setSize) ImGui::BeginChild(id,ImVec2(800,600));
+            if (m_setSize) ImGui::BeginChild(id,ImVec2(800,600));
             else ImGui::BeginChild(id);
 
-            draw(mw);
+            draw_terminal();
 
             ImGui::EndChild();
 
             ImGui::End();
         }
+        m_setSize = false;
     }
 
-    void draw(visual::MainWindow * ) override {
+    void draw_terminal() {
         visual::Splitter("##PythonSplitterTerminal", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 20.0f);
         m_bottom_height=ImGui::GetContentRegionAvail().y - m_height - 10;
 
@@ -314,16 +316,16 @@ public:
         }
     }
 
-    void testKeys() override {
-        if(visual::testCtrl_plus_Key(ImGuiKey_S)) {
-            if (! d_script.getValue().empty()) {
-                doSave(d_script.getValue());
-            }
-        } else if(visual::testCtrl_plus_Key(ImGuiKey_R)) {
-            execute_script();
-            m_ask_scroll = true;
-        }
-    }
+//    void testKeys() override {
+//        if(visual::testCtrl_plus_Key(ImGuiKey_S)) {
+//            if (! d_script.getValue().empty()) {
+//                doSave(d_script.getValue());
+//            }
+//        } else if(visual::testCtrl_plus_Key(ImGuiKey_R)) {
+//            execute_script();
+//            m_ask_scroll = true;
+//        }
+//    }
 
     void load_file(const std::string & path) {
         d_script.setValue(path);
@@ -692,6 +694,7 @@ private:
     ImGui::FileBrowser m_saveAsFileDialog;
 
     bool m_show_terminal;
+    bool m_setSize;
 };
 
 }
