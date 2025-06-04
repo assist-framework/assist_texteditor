@@ -35,7 +35,7 @@ public:
         m_ask_scroll = false;
         m_ask_endline = false;
 
-        d_script.addCallback([this](){
+        d_script.addCallback(this ,[this](){
             std::ifstream t(d_script.getValue());
             if (! t.is_open()) return;
 

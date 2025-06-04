@@ -28,7 +28,7 @@ public:
     GuiTextEditor()
     : d_filename(initParams(&d_filename,"filename","filename")) {
 //        auto lang = TextEditor::LanguageDefinition::CPlusPlus();
-        d_filename.addCallback(std::bind(&GuiTextEditor::load_file,this));
+        d_filename.addCallback(this,std::bind(&GuiTextEditor::load_file,this));
     }
 
     void load_file() {
