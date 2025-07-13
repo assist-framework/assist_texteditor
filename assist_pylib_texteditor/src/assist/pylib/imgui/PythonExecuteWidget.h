@@ -16,7 +16,7 @@ namespace assist::pylib {
 class PythonExecuteStringWidget : public visual::TBaseWidget<PyExecuteString> {
 public:
 
-    PythonExecuteStringWidget(core::DeleteNotifyer * d)
+    PythonExecuteStringWidget(core::Base * d)
     : visual::TBaseWidget<PyExecuteString>(d)
     , m_nmodifs(0) {}
 
@@ -45,7 +45,7 @@ private:
 class PythonExecuteFunctionWidget : public visual::TBaseWidget<PyExecuteFunction> {
 public:
 
-    PythonExecuteFunctionWidget(core::DeleteNotifyer * d)
+    PythonExecuteFunctionWidget(core::Base * d)
     : visual::TBaseWidget<PyExecuteFunction>(d)
     , m_nmodifs(0) {}
 
