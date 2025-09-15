@@ -35,7 +35,7 @@ public:
         m_ask_scroll = false;
         m_ask_endline = false;
 
-        d_script.signal_modification.add_callback([this](core::TaskEvent_Modification*){
+        d_script.add_callback([this](){
             std::ifstream t(d_script.getValue());
             if (! t.is_open()) return;
 
