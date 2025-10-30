@@ -5,8 +5,8 @@
 namespace assist::pylib {
 
 int pylibstringwidget = assist::visual::WidgetFactory::RegisterClass()
-.add_widget<pylib::PythonExecuteStringWidget>()
-.add_widget<PythonExecuteFunctionWidget>();
+.add_widget<PyScriptWidget>()
+.add_widget<PyFileWidget>();
 
 
 }
