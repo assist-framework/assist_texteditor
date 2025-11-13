@@ -53,11 +53,11 @@ public:
         m_setSize = false;
     }
 
-//    void loadFromXml(core::helper::TreeElement::SPtr e) override {
+//    void loadFromXml(core::helper::TreeElement * e) override {
 //        visual::BaseCustomGUI::loadFromXml(e);
 //    }
 
-//    void saveToXml(core::helper::TreeElement::SPtr e) override {
+//    void saveToXml(core::helper::TreeElement * e) override {
 //        visual::BaseCustomGUI::saveToXml(e);
 //    }
 
