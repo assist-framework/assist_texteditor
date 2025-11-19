@@ -35,6 +35,7 @@ public:
         m_ask_scroll = false;
         m_ask_endline = false;
 
+        #ifdef NOINPUT
         d_script.add_callback([this](){
             std::ifstream t(d_script.getValue());
             if (! t.is_open()) return;
@@ -46,6 +47,7 @@ public:
 
             execute_script();
         });
+        #endif
 
         m_openFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
         m_saveAsFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
