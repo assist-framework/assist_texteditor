@@ -116,7 +116,7 @@ private:
 class TextFileWidget : public TBaseWidgetData<core::TextFile> {
 public:
 
-    TextFileWidget(core::Base * d)
+    TextFileWidget(core::ConnectableData<core::TextFile> * d)
     : TBaseWidgetData<core::TextFile>(d)
     , m_open(false){
 //        m_buf.resize(500);
