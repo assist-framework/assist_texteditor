@@ -17,7 +17,7 @@
 
 namespace assist::pylib {
 
-class PythonTerminal : public visual::MenuBarItem, core::ParamsContainer {
+class PythonTerminal : public visual::MenuBarItem, public core::ParamsContainer {
 public:
 
     Params<core::Filename> d_script;
