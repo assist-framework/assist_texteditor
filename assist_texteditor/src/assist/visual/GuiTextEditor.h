@@ -26,7 +26,7 @@ public:
     Params<std::string> d_filename;
 
     GuiTextEditor()
-    : d_filename(initParams(&d_filename,"filename","filename")) {
+    : d_filename(_init("filename","filename")) {
 //        auto lang = TextEditor::LanguageDefinition::CPlusPlus();
         d_filename.add_callback(std::bind(&GuiTextEditor::load_file,this));
     }

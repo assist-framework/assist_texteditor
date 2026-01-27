@@ -24,7 +24,7 @@ public:
 
     PythonTerminal()
     : visual::MenuBarItem("Python")
-    , d_script(initParams(&d_script,"script","script saved"))
+    , d_script(_init("script","script saved"))
     , m_show_terminal(false) {
         m_width = 400;
         m_height = 500;
