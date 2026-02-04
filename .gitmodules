@@ -1,0 +1,3 @@
+[submodule "imguicolortextedit/ImGuiColorTextEdit"]
+	path = imguicolortextedit/ImGuiColorTextEdit
+	url = https://github.com/BalazsJako/ImGuiColorTextEdit.git

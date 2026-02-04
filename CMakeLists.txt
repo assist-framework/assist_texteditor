@@ -1,3 +1,5 @@
+add_subdirectory(imguicolortextedit)
+
 add_assist_plugin(visual/assist_texteditor/assist_texteditor)
 add_assist_plugin(visual/assist_texteditor/assist_pylib_texteditor)
 
