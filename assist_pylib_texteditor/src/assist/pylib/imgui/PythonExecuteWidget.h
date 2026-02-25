@@ -4,7 +4,7 @@
 #include <assist/visual/widget/WidgetData.h>
 #include <assist/visual/custom_gui/MainMenuBar.h>
 #include <assist/core/helper/Scheduler.h>
-#include <assist/core/Context.h>
+#include <assist/core/model/Context.h>
 #include <TextEditor.h>
 #include <assist/pylib/task/PyScript.h>
 #include <assist/pylib/task/PyExecuteFile.h>
