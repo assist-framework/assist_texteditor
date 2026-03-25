@@ -1,201 +1,153 @@
 {
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/assist/pylib/imgui/PythonExecuteWidget.cpp": {
-        "factory": {
-            "add_widget": {
+    "dependencies": "assist_core;assist_imgui;assist_pylib;assist_pylib_core;assist_texteditor",
+    "module": "assist_pylib_texteditor",
+    "sources": {
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/assist/pylib/imgui/PythonExecuteWidget.cpp": {
+            "factory": {
+                "add_widget": {
+                    "PyFileWidget": {
+                        "docs": []
+                    },
+                    "PyScriptWidget": {
+                        "docs": []
+                    }
+                }
+            },
+            "file_timestamp": 1762156562,
+            "include_path": "assist/pylib/imgui/PythonExecuteWidget.cpp"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/assist/pylib/imgui/PythonExecuteWidget.h": {
+            "classes": {
                 "PyFileWidget": {
-                    "docs": []
+                    "bases": [
+                        "visual::TBaseWidget<PyExecuteFile>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "visual::TBaseWidget<PyExecuteFile>(d)",
+                                "m_nmodifs(0)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "editor": "TextEditor",
+                        "m_nmodifs": "unsigned"
+                    },
+                    "methods": [
+                        "PyFileWidget(core::Base * d)",
+                        "void draw(float w, float h)"
+                    ],
+                    "namespace": "assist::pylib"
                 },
                 "PyScriptWidget": {
-                    "docs": []
-                }
-            }
-        },
-        "file_timestamp": 1762156562,
-        "include_path": "assist/pylib/imgui/PythonExecuteWidget.cpp",
-        "module": "assist_pylib_texteditor"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/assist/pylib/imgui/PythonExecuteWidget.h": {
-        "classes": {
-            "PyFileWidget": {
-                "bases": [
-                    "visual::TBaseWidget<PyExecuteFile>"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "visual::TBaseWidget<PyExecuteFile>(d)",
-                            "m_nmodifs(0)"
-                        ]
-                    }
-                ],
-                "members": {
-                    "editor": {
-                        "type": "TextEditor"
+                    "bases": [
+                        "visual::TBaseWidget<PyScript>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "visual::TBaseWidget<PyScript>(d)",
+                                "m_nmodifs(0)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "editor": "TextEditor",
+                        "m_nmodifs": "unsigned"
                     },
-                    "m_nmodifs": {
-                        "type": "unsigned"
-                    }
-                },
-                "methods": [
-                    "PyFileWidget(core::Base * d)",
-                    "void draw(float w, float h)"
-                ],
-                "namespace": "assist::pylib"
+                    "methods": [
+                        "PyScriptWidget(core::Base * d)",
+                        "void draw(float w, float h)",
+                        "void update_widget()"
+                    ],
+                    "namespace": "assist::pylib"
+                }
             },
-            "PyScriptWidget": {
-                "bases": [
-                    "visual::TBaseWidget<PyScript>"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "visual::TBaseWidget<PyScript>(d)",
-                            "m_nmodifs(0)"
+            "file_timestamp": 1772437434,
+            "include_path": "assist/pylib/imgui/PythonExecuteWidget.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/assist/pylib/imgui/PythonTerminal.cpp": {
+            "factory": {
+                "add": {
+                    "PythonTerminal": {
+                        "docs": [
+                            "PyhtonTerminal"
                         ]
                     }
-                ],
-                "members": {
-                    "editor": {
-                        "type": "TextEditor"
-                    },
-                    "m_nmodifs": {
-                        "type": "unsigned"
-                    }
-                },
-                "methods": [
-                    "PyScriptWidget(core::Base * d)",
-                    "void draw(float w, float h)",
-                    "void update_widget()"
-                ],
-                "namespace": "assist::pylib"
-            }
-        },
-        "file_timestamp": 1772437434,
-        "include_path": "assist/pylib/imgui/PythonExecuteWidget.h",
-        "module": "assist_pylib_texteditor"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/assist/pylib/imgui/PythonTerminal.cpp": {
-        "factory": {
-            "add": {
-                "PythonTerminal": {
-                    "docs": [
-                        "PyhtonTerminal"
-                    ]
                 }
-            }
+            },
+            "file_timestamp": 1750403890,
+            "include_path": "assist/pylib/imgui/PythonTerminal.cpp"
         },
-        "file_timestamp": 1750403890,
-        "include_path": "assist/pylib/imgui/PythonTerminal.cpp",
-        "module": "assist_pylib_texteditor"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/assist/pylib/imgui/PythonTerminal.h": {
-        "classes": {
-            "PythonTerminal": {
-                "bases": [
-                    "visual::MenuBarItem",
-                    "core::ParamsContainer"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "visual::MenuBarItem(\"Python\")",
-                            "d_script(_init(\"script\",\"script saved\"))",
-                            "m_show_terminal(false)"
-                        ]
-                    }
-                ],
-                "members": {
-                    "d_script": {
-                        "type": "Params<core::Filename>"
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/assist/pylib/imgui/PythonTerminal.h": {
+            "classes": {
+                "PythonTerminal": {
+                    "bases": [
+                        "visual::MenuBarItem",
+                        "core::ParamsContainer"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "visual::MenuBarItem(\"Python\")",
+                                "d_script(_init(\"script\",\"script saved\"))",
+                                "m_show_terminal(false)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_script": "Params<core::Filename>",
+                        "editor": "TextEditor",
+                        "m_ask_endline": "bool",
+                        "m_ask_focus": "bool",
+                        "m_ask_scroll": "bool",
+                        "m_bottom_height": "float",
+                        "m_buf": "std::vector<char>",
+                        "m_cursorPos": "int",
+                        "m_height": "float",
+                        "m_history": "std::vector<std::string>",
+                        "m_id": "unsigned",
+                        "m_openFileDialog": "ImGui::FileBrowser",
+                        "m_right_width": "float",
+                        "m_saveAsFileDialog": "ImGui::FileBrowser",
+                        "m_setSize": "bool",
+                        "m_show_terminal": "bool",
+                        "m_terminal": "std::stringstream",
+                        "m_text_changed": "bool",
+                        "m_width": "float"
                     },
-                    "editor": {
-                        "type": "TextEditor"
-                    },
-                    "m_ask_endline": {
-                        "type": "bool"
-                    },
-                    "m_ask_focus": {
-                        "type": "bool"
-                    },
-                    "m_ask_scroll": {
-                        "type": "bool"
-                    },
-                    "m_bottom_height": {
-                        "type": "float"
-                    },
-                    "m_buf": {
-                        "type": "std::vector<char>"
-                    },
-                    "m_cursorPos": {
-                        "type": "int"
-                    },
-                    "m_height": {
-                        "type": "float"
-                    },
-                    "m_history": {
-                        "type": "std::vector<std::string>"
-                    },
-                    "m_id": {
-                        "type": "unsigned"
-                    },
-                    "m_openFileDialog": {
-                        "type": "ImGui::FileBrowser"
-                    },
-                    "m_right_width": {
-                        "type": "float"
-                    },
-                    "m_saveAsFileDialog": {
-                        "type": "ImGui::FileBrowser"
-                    },
-                    "m_setSize": {
-                        "type": "bool"
-                    },
-                    "m_show_terminal": {
-                        "type": "bool"
-                    },
-                    "m_terminal": {
-                        "type": "std::stringstream"
-                    },
-                    "m_text_changed": {
-                        "type": "bool"
-                    },
-                    "m_width": {
-                        "type": "float"
-                    }
-                },
-                "methods": [
-                    "PythonTerminal()",
-                    "void select() override",
-                    "void update() override",
-                    "void draw_terminal()",
-                    "void showTerminal()",
-                    "void showVariablesFile()",
-                    "void showScriptFile()",
-                    "void load_file(const std::string & path)",
-                    "void doOpen()",
-                    "void doSaveAs()",
-                    "void doSave(const std::string & path)",
-                    "void showPrompt()",
-                    "void execute_script()",
-                    "void execute_command()",
-                    "unsigned extractLastCommand(const std::string& input)",
-                    "void doCompletion()",
-                    "unsigned getMatchedLen(const std::vector<std::string> & candidates)"
-                ],
-                "namespace": "assist::pylib"
-            }
+                    "methods": [
+                        "PythonTerminal()",
+                        "void select() override",
+                        "void update() override",
+                        "void draw_terminal()",
+                        "void showTerminal()",
+                        "void showVariablesFile()",
+                        "void showScriptFile()",
+                        "void load_file(const std::string & path)",
+                        "void doOpen()",
+                        "void doSaveAs()",
+                        "void doSave(const std::string & path)",
+                        "void showPrompt()",
+                        "void execute_script()",
+                        "void execute_command()",
+                        "unsigned extractLastCommand(const std::string& input)",
+                        "void doCompletion()",
+                        "unsigned getMatchedLen(const std::vector<std::string> & candidates)"
+                    ],
+                    "namespace": "assist::pylib"
+                }
+            },
+            "file_timestamp": 1772437434,
+            "include_path": "assist/pylib/imgui/PythonTerminal.h"
         },
-        "factory": null,
-        "file_timestamp": 1772437434,
-        "include_path": "assist/pylib/imgui/PythonTerminal.h",
-        "module": "assist_pylib_texteditor"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/initPlugin.cpp": {
-        "file_timestamp": 1750403890,
-        "include_path": "initPlugin.cpp",
-        "module": "assist_pylib_texteditor"
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/initPlugin.cpp": {
+            "file_timestamp": 1750403890,
+            "include_path": "initPlugin.cpp"
+        }
     }
 }

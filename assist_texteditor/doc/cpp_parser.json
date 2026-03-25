@@ -1,157 +1,131 @@
 {
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/assist/visual/GuiTextEditor.cpp": {
-        "factory": {
-            "add": {
-                "GuiTextEditor": {
-                    "docs": [
-                        "GuiTextEditor"
-                    ]
-                }
-            }
-        },
-        "file_timestamp": 1750403890,
-        "include_path": "assist/visual/GuiTextEditor.cpp",
-        "module": "assist_texteditor"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/assist/visual/GuiTextEditor.h": {
-        "classes": {
-            "GuiTextEditor": {
-                "bases": [
-                    "BaseCustomGUI"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [],
-                        "initializers": [
-                            "d_filename(_init(\"filename\",\"filename\"))"
+    "dependencies": "assist_core;assist_imgui;ImGuiColorTextEdit",
+    "module": "assist_texteditor",
+    "sources": {
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/assist/visual/GuiTextEditor.cpp": {
+            "factory": {
+                "add": {
+                    "GuiTextEditor": {
+                        "docs": [
+                            "GuiTextEditor"
                         ]
                     }
-                ],
-                "members": {
-                    "d_filename": {
-                        "type": "Params<std::string>"
-                    },
-                    "editor": {
-                        "type": "TextEditor"
-                    },
-                    "m_edited": {
-                        "type": "bool"
-                    },
-                    "m_last_read": {
-                        "type": "std::filesystem::file_time_type"
-                    }
-                },
-                "methods": [
-                    "GuiTextEditor()",
-                    "void load_file()",
-                    "void save_file()",
-                    "void draw(MainWindow *) override",
-                    "void testKeys() override"
-                ],
-                "namespace": "assist::visual"
-            }
-        },
-        "factory": null,
-        "file_timestamp": 1769520536,
-        "include_path": "assist/visual/GuiTextEditor.h",
-        "module": "assist_texteditor"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/assist/visual/widget/TextFileWidget.cpp": {
-        "factory": {
-            "add_widget": {
-                "TextFileWidget": {
-                    "docs": []
                 }
-            }
-        },
-        "file_timestamp": 1760337678,
-        "include_path": "assist/visual/widget/TextFileWidget.cpp",
-        "module": "assist_texteditor"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/assist/visual/widget/TextFileWidget.h": {
-        "classes": {
-            "ImMainWindowEditor": {
-                "bases": [
-                    "BaseCustomGUI"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [
-                            "BaseCustomGUI(filename)"
-                        ],
-                        "initializers": [
-                            "m_data(d)",
-                            "m_open(o)"
-                        ]
-                    }
-                ],
-                "members": {
-                    "editor": {
-                        "type": "TextEditor"
-                    },
-                    "m_data": {
-                        "type": "core::BaseTDataContainer<core::TextFile>::WPtr"
-                    },
-                    "m_data_changed": {
-                        "type": "bool"
-                    },
-                    "m_last_change": {
-                        "type": "long"
-                    },
-                    "m_text_changed": {
-                        "type": "bool"
-                    }
-                },
-                "methods": [
-                    "ImMainWindowEditor(const char * filename, core::BaseTDataContainer<core::TextFile>::WPtr d, bool * o)",
-                    "void internal_draw()",
-                    "void reload_data(core::BaseTDataContainer<core::TextFile> * d)",
-                    "void apply_to_data(core::BaseTDataContainer<core::TextFile> * d)",
-                    "void save_to_file(core::BaseTDataContainer<core::TextFile> * d)",
-                    "bool internal_init()"
-                ],
-                "namespace": "assist::visual"
             },
-            "TextFileWidget": {
-                "bases": [
-                    "TBaseWidgetData<core::TextFile>"
-                ],
-                "constructors": [
-                    {
-                        "base_calls": [
-                            "TBaseWidgetData<core::TextFile>(d)"
-                        ],
-                        "initializers": [
-                            "m_open(false)"
-                        ]
-                    }
-                ],
-                "members": {
-                    "m_buf": {
-                        "type": "std::vector<char>"
-                    },
-                    "m_open": {
-                        "type": "bool"
-                    },
-                    "m_openFileDialog": {
-                        "type": "ImGui::FileBrowser"
-                    }
-                },
-                "methods": [
-                    "TextFileWidget(core::ConnectableData<core::TextFile> * d)",
-                    "unsigned getMinimumHeight() override",
-                    "void draw(float , float ) override"
-                ],
-                "namespace": "assist::visual"
-            }
+            "file_timestamp": 1750403890,
+            "include_path": "assist/visual/GuiTextEditor.cpp"
         },
-        "file_timestamp": 1764842082,
-        "include_path": "assist/visual/widget/TextFileWidget.h",
-        "module": "assist_texteditor"
-    },
-    "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/initPlugin.cpp": {
-        "file_timestamp": 1750403890,
-        "include_path": "initPlugin.cpp",
-        "module": "assist_texteditor"
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/assist/visual/GuiTextEditor.h": {
+            "classes": {
+                "GuiTextEditor": {
+                    "bases": [
+                        "BaseCustomGUI"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "d_filename(_init(\"filename\",\"filename\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "d_filename": "Params<std::string>",
+                        "editor": "TextEditor",
+                        "m_edited": "bool",
+                        "m_last_read": "std::filesystem::file_time_type"
+                    },
+                    "methods": [
+                        "GuiTextEditor()",
+                        "void load_file()",
+                        "void save_file()",
+                        "void draw(MainWindow *) override",
+                        "void testKeys() override"
+                    ],
+                    "namespace": "assist::visual"
+                }
+            },
+            "file_timestamp": 1769520536,
+            "include_path": "assist/visual/GuiTextEditor.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/assist/visual/widget/TextFileWidget.cpp": {
+            "factory": {
+                "add_widget": {
+                    "TextFileWidget": {
+                        "docs": []
+                    }
+                }
+            },
+            "file_timestamp": 1760337678,
+            "include_path": "assist/visual/widget/TextFileWidget.cpp"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/assist/visual/widget/TextFileWidget.h": {
+            "classes": {
+                "ImMainWindowEditor": {
+                    "bases": [
+                        "BaseCustomGUI"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [
+                                "BaseCustomGUI(filename)"
+                            ],
+                            "initializers": [
+                                "m_data(d)",
+                                "m_open(o)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "editor": "TextEditor",
+                        "m_data": "core::BaseTDataContainer<core::TextFile>::WPtr",
+                        "m_data_changed": "bool",
+                        "m_last_change": "long",
+                        "m_text_changed": "bool"
+                    },
+                    "methods": [
+                        "ImMainWindowEditor(const char * filename, core::BaseTDataContainer<core::TextFile>::WPtr d, bool * o)",
+                        "void internal_draw()",
+                        "void reload_data(core::BaseTDataContainer<core::TextFile> * d)",
+                        "void apply_to_data(core::BaseTDataContainer<core::TextFile> * d)",
+                        "void save_to_file(core::BaseTDataContainer<core::TextFile> * d)",
+                        "bool internal_init()"
+                    ],
+                    "namespace": "assist::visual"
+                },
+                "TextFileWidget": {
+                    "bases": [
+                        "TBaseWidgetData<core::TextFile>"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [
+                                "TBaseWidgetData<core::TextFile>(d)"
+                            ],
+                            "initializers": [
+                                "m_open(false)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_buf": "std::vector<char>",
+                        "m_open": "bool",
+                        "m_openFileDialog": "ImGui::FileBrowser"
+                    },
+                    "methods": [
+                        "TextFileWidget(core::ConnectableData<core::TextFile> * d)",
+                        "unsigned getMinimumHeight() override",
+                        "void draw(float , float ) override"
+                    ],
+                    "namespace": "assist::visual"
+                }
+            },
+            "file_timestamp": 1764842082,
+            "include_path": "assist/visual/widget/TextFileWidget.h"
+        },
+        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/initPlugin.cpp": {
+            "file_timestamp": 1750403890,
+            "include_path": "initPlugin.cpp"
+        }
     }
 }
