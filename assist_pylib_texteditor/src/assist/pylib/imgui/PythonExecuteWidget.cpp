@@ -4,9 +4,9 @@
 
 namespace assist::pylib {
 
-int pylibstringwidget = assist::visual::WidgetFactory::RegisterClass()
-.add_widget<PyScriptWidget>()
-.add_widget<PyFileWidget>();
+int pylibstringwidget = assist::visual::WidgetFactory::RegisterObject()
+.add<PyScriptWidget>()
+.add<PyFileWidget>();
 
 
 }

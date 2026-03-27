@@ -4,8 +4,8 @@
 
 namespace assist::visual {
 
-int defaultWidgets = WidgetFactory::RegisterClass()
-.add_widget<TextFileWidget>()
+int defaultWidgets = WidgetFactory::RegisterObject()
+.add<TextFileWidget>()
 ;
 
 
