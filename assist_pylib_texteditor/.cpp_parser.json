@@ -2,7 +2,7 @@
     "dependencies": "assist_core;assist_imgui;assist_pylib;assist_pylib_core;assist_texteditor",
     "module": "assist_pylib_texteditor",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/assist/pylib/imgui/PythonExecuteWidget.cpp": {
+        "src/assist/pylib/imgui/PythonExecuteWidget.cpp": {
             "factory": {
                 "add_widget": {
                     "PyFileWidget": {
@@ -16,7 +16,7 @@
             "file_timestamp": 1762156562,
             "include_path": "assist/pylib/imgui/PythonExecuteWidget.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/assist/pylib/imgui/PythonExecuteWidget.h": {
+        "src/assist/pylib/imgui/PythonExecuteWidget.h": {
             "classes": {
                 "PyFileWidget": {
                     "bases": [
@@ -69,7 +69,7 @@
             "file_timestamp": 1772437434,
             "include_path": "assist/pylib/imgui/PythonExecuteWidget.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/assist/pylib/imgui/PythonTerminal.cpp": {
+        "src/assist/pylib/imgui/PythonTerminal.cpp": {
             "factory": {
                 "add": {
                     "PythonTerminal": {
@@ -82,7 +82,7 @@
             "file_timestamp": 1750403890,
             "include_path": "assist/pylib/imgui/PythonTerminal.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/assist/pylib/imgui/PythonTerminal.h": {
+        "src/assist/pylib/imgui/PythonTerminal.h": {
             "classes": {
                 "PythonTerminal": {
                     "bases": [
@@ -145,7 +145,7 @@
             "file_timestamp": 1772437434,
             "include_path": "assist/pylib/imgui/PythonTerminal.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_pylib_texteditor/src/initPlugin.cpp": {
+        "src/initPlugin.cpp": {
             "file_timestamp": 1750403890,
             "include_path": "initPlugin.cpp"
         }

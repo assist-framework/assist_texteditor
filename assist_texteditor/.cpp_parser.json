@@ -2,7 +2,7 @@
     "dependencies": "assist_core;assist_imgui;ImGuiColorTextEdit",
     "module": "assist_texteditor",
     "sources": {
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/assist/visual/GuiTextEditor.cpp": {
+        "src/assist/visual/GuiTextEditor.cpp": {
             "factory": {
                 "add": {
                     "GuiTextEditor": {
@@ -15,7 +15,7 @@
             "file_timestamp": 1750403890,
             "include_path": "assist/visual/GuiTextEditor.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/assist/visual/GuiTextEditor.h": {
+        "src/assist/visual/GuiTextEditor.h": {
             "classes": {
                 "GuiTextEditor": {
                     "bases": [
@@ -48,7 +48,7 @@
             "file_timestamp": 1769520536,
             "include_path": "assist/visual/GuiTextEditor.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/assist/visual/widget/TextFileWidget.cpp": {
+        "src/assist/visual/widget/TextFileWidget.cpp": {
             "factory": {
                 "add_widget": {
                     "TextFileWidget": {
@@ -59,7 +59,7 @@
             "file_timestamp": 1760337678,
             "include_path": "assist/visual/widget/TextFileWidget.cpp"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/assist/visual/widget/TextFileWidget.h": {
+        "src/assist/visual/widget/TextFileWidget.h": {
             "classes": {
                 "ImMainWindowEditor": {
                     "bases": [
@@ -123,7 +123,7 @@
             "file_timestamp": 1764842082,
             "include_path": "assist/visual/widget/TextFileWidget.h"
         },
-        "/home/hadrien/travail/Assist-dev/assist/visual/assist_texteditor/assist_texteditor/src/initPlugin.cpp": {
+        "src/initPlugin.cpp": {
             "file_timestamp": 1750403890,
             "include_path": "initPlugin.cpp"
         }
