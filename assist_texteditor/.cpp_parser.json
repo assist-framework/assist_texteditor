@@ -3,16 +3,19 @@
     "module": "assist_texteditor",
     "sources": {
         "src/assist/visual/GuiTextEditor.cpp": {
-            "factory": {
-                "add": {
-                    "GuiTextEditor": {
-                        "docs": [
-                            "GuiTextEditor"
-                        ]
-                    }
+            "factories": {
+                "CustomGUIFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "GuiTextEditor",
+                            "params": [
+                                "\"GuiTextEditor\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403890,
+            "file_timestamp": 1763160156,
             "include_path": "assist/visual/GuiTextEditor.cpp"
         },
         "src/assist/visual/GuiTextEditor.h": {
@@ -45,18 +48,21 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1769520536,
+            "file_timestamp": 1769587553,
             "include_path": "assist/visual/GuiTextEditor.h"
         },
         "src/assist/visual/widget/TextFileWidget.cpp": {
-            "factory": {
-                "add_widget": {
-                    "TextFileWidget": {
-                        "docs": []
-                    }
+            "factories": {
+                "WidgetFactory": {
+                    "RegisterWidget": [
+                        {
+                            "class": "TextFileWidget",
+                            "params": []
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1760337678,
+            "file_timestamp": 1774702213,
             "include_path": "assist/visual/widget/TextFileWidget.cpp"
         },
         "src/assist/visual/widget/TextFileWidget.h": {
@@ -120,11 +126,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1764842082,
+            "file_timestamp": 1764877417,
             "include_path": "assist/visual/widget/TextFileWidget.h"
         },
         "src/initPlugin.cpp": {
-            "file_timestamp": 1750403890,
+            "file_timestamp": 1763160156,
             "include_path": "initPlugin.cpp"
         }
     }

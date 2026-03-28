@@ -3,17 +3,21 @@
     "module": "assist_pylib_texteditor",
     "sources": {
         "src/assist/pylib/imgui/PythonExecuteWidget.cpp": {
-            "factory": {
-                "add_widget": {
-                    "PyFileWidget": {
-                        "docs": []
-                    },
-                    "PyScriptWidget": {
-                        "docs": []
-                    }
+            "factories": {
+                "assist::visual::WidgetFactory": {
+                    "RegisterWidget": [
+                        {
+                            "class": "PyScriptWidget",
+                            "params": []
+                        },
+                        {
+                            "class": "PyFileWidget",
+                            "params": []
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1762156562,
+            "file_timestamp": 1774702213,
             "include_path": "assist/pylib/imgui/PythonExecuteWidget.cpp"
         },
         "src/assist/pylib/imgui/PythonExecuteWidget.h": {
@@ -66,20 +70,23 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_timestamp": 1772437434,
+            "file_timestamp": 1772057550,
             "include_path": "assist/pylib/imgui/PythonExecuteWidget.h"
         },
         "src/assist/pylib/imgui/PythonTerminal.cpp": {
-            "factory": {
-                "add": {
-                    "PythonTerminal": {
-                        "docs": [
-                            "PyhtonTerminal"
-                        ]
-                    }
+            "factories": {
+                "visual::CustomGUIFactory": {
+                    "RegisterClass": [
+                        {
+                            "class": "PythonTerminal",
+                            "params": [
+                                "\"PyhtonTerminal\""
+                            ]
+                        }
+                    ]
                 }
             },
-            "file_timestamp": 1750403890,
+            "file_timestamp": 1763160156,
             "include_path": "assist/pylib/imgui/PythonTerminal.cpp"
         },
         "src/assist/pylib/imgui/PythonTerminal.h": {
@@ -142,11 +149,11 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_timestamp": 1772437434,
+            "file_timestamp": 1772057550,
             "include_path": "assist/pylib/imgui/PythonTerminal.h"
         },
         "src/initPlugin.cpp": {
-            "file_timestamp": 1750403890,
+            "file_timestamp": 1763160156,
             "include_path": "initPlugin.cpp"
         }
     }
