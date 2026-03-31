@@ -15,7 +15,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1763160156,
+            "file_hash": "8b500077a29c7b06",
             "include_path": "assist/visual/GuiTextEditor.cpp"
         },
         "src/assist/visual/GuiTextEditor.h": {
@@ -48,7 +48,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1769587553,
+            "file_hash": "d062229449c6b982",
             "include_path": "assist/visual/GuiTextEditor.h"
         },
         "src/assist/visual/widget/TextFileWidget.cpp": {
@@ -62,7 +62,7 @@
                     ]
                 }
             },
-            "file_timestamp": 1774702213,
+            "file_hash": "391ed888a7b53879",
             "include_path": "assist/visual/widget/TextFileWidget.cpp"
         },
         "src/assist/visual/widget/TextFileWidget.h": {
@@ -126,11 +126,11 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_timestamp": 1764877417,
+            "file_hash": "f461caf0517664be",
             "include_path": "assist/visual/widget/TextFileWidget.h"
         },
         "src/initPlugin.cpp": {
-            "file_timestamp": 1763160156,
+            "file_hash": "821880914f2ebd3b",
             "include_path": "initPlugin.cpp"
         }
     }
