@@ -18,28 +18,24 @@ public:
 
     PyScriptWidget(core::Base * d)
     : visual::TBaseWidget<PyScript>(d)
-    , m_nmodifs(0) {}
+    {
+        PyScript * node = getThis();
+        editor.SetText(node->d_string.getValue().c_str());
+    }
 
 
     void draw(float w, float h) {
         ImGui::Text("%s",getThis()->getHeader().c_str());
         editor.Render("TextEditor",ImVec2(w,h));
-    }
 
-    void update_widget() {
         PyScript * node = getThis();
         if (editor.IsTextChanged()) {
             node->d_string.setValue(editor.GetText());
-        } else if (node->d_string.getNbModification() != m_nmodifs) {
-            editor.SetText(node->d_string.getValue().c_str());
         }
-
-        m_nmodifs = node->d_string.getNbModification();
     }
 
 private:
     TextEditor editor;
-    unsigned m_nmodifs;
 };
 
 class PyFileWidget : public visual::TBaseWidget<PyExecuteFile> {
