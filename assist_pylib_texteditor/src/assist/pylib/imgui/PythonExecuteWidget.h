@@ -28,8 +28,8 @@ public:
         ImGui::Text("%s",getThis()->getHeader().c_str());
         editor.Render("TextEditor",ImVec2(w,h));
 
-        PyScript * node = getThis();
         if (editor.IsTextChanged()) {
+            PyScript * node = getThis();
             node->d_string.setValue(editor.GetText());
         }
     }
