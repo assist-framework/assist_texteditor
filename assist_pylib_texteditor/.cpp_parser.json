@@ -53,24 +53,21 @@
                         {
                             "base_calls": [],
                             "initializers": [
-                                "visual::TBaseWidget<PyScript>(d)",
-                                "m_nmodifs(0)"
+                                "visual::TBaseWidget<PyScript>(d)"
                             ]
                         }
                     ],
                     "members": {
-                        "editor": "TextEditor",
-                        "m_nmodifs": "unsigned"
+                        "editor": "TextEditor"
                     },
                     "methods": [
                         "PyScriptWidget(core::Base * d)",
-                        "void draw(float w, float h)",
-                        "void update_widget()"
+                        "void draw(float w, float h)"
                     ],
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "a17f0cbad9199f4c",
+            "file_hash": "a1df15069e728ca8",
             "include_path": "assist/pylib/imgui/PythonExecuteWidget.h"
         },
         "src/assist/pylib/imgui/PythonTerminal.cpp": {

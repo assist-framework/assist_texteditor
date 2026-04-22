@@ -119,14 +119,14 @@
                         "m_openFileDialog": "ImGui::FileBrowser"
                     },
                     "methods": [
-                        "TextFileWidget(core::ConnectableData<core::TextFile> * d)",
+                        "TextFileWidget(core::Base * d)",
                         "unsigned getMinimumHeight() override",
                         "void draw(float , float ) override"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "f461caf0517664be",
+            "file_hash": "574ab9e304be4955",
             "include_path": "assist/visual/widget/TextFileWidget.h"
         },
         "src/initPlugin.cpp": {
