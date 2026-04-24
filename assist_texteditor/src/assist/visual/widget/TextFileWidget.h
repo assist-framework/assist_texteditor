@@ -118,7 +118,8 @@ public:
 
     TextFileWidget(core::Base * d)
     : TBaseWidgetData<core::TextFile>(d)
-    , m_open(false){
+//    , m_open(false)
+    {
 //        m_buf.resize(500);
     }
 
@@ -198,7 +199,7 @@ public:
 private:
     std::vector<char> m_buf;
     ImGui::FileBrowser m_openFileDialog;
-    bool m_open;
+//    bool m_open;
 
 };
 
