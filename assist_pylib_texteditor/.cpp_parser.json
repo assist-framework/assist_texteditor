@@ -98,26 +98,22 @@
                             "base_calls": [],
                             "initializers": [
                                 "visual::MenuBarItem(\"Python\")",
-                                "d_script(_init(\"script\",\"script saved\"))",
                                 "m_show_terminal(false)"
                             ]
                         }
                     ],
                     "members": {
-                        "d_script": "Params<core::Filename>",
                         "editor": "TextEditor",
                         "m_ask_endline": "bool",
                         "m_ask_focus": "bool",
                         "m_ask_scroll": "bool",
                         "m_bottom_height": "float",
-                        "m_buf": "std::vector<char>",
                         "m_cursorPos": "int",
                         "m_height": "float",
                         "m_history": "std::vector<std::string>",
                         "m_id": "unsigned",
-                        "m_openFileDialog": "ImGui::FileBrowser",
+                        "m_input_buffer": "std::string",
                         "m_right_width": "float",
-                        "m_saveAsFileDialog": "ImGui::FileBrowser",
                         "m_setSize": "bool",
                         "m_show_terminal": "bool",
                         "m_terminal": "std::stringstream",
@@ -126,27 +122,27 @@
                     },
                     "methods": [
                         "PythonTerminal()",
+                        "void load_script()",
                         "void select() override",
                         "void update() override",
                         "void draw_terminal()",
                         "void showTerminal()",
                         "void showVariablesFile()",
                         "void showScriptFile()",
-                        "void load_file(const std::string & path)",
-                        "void doOpen()",
-                        "void doSaveAs()",
                         "void doSave(const std::string & path)",
                         "void showPrompt()",
                         "void execute_script()",
                         "void execute_command()",
                         "unsigned extractLastCommand(const std::string& input)",
+                        "void doHistoryUp()",
+                        "void doHistoryDown()",
                         "void doCompletion()",
                         "unsigned getMatchedLen(const std::vector<std::string> & candidates)"
                     ],
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "32abb7cc3545b68b",
+            "file_hash": "9b9487aaf76057e9",
             "include_path": "assist/pylib/imgui/PythonTerminal.h"
         },
         "src/initPlugin.cpp": {

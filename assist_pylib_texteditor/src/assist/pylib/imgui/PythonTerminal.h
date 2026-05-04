@@ -13,44 +13,54 @@
 #include <TextEditor.h>
 #include <assist/visual/Utils.h>
 
-#define BUFFER_SIZE 4086
-
 namespace assist::pylib {
 
 class PythonTerminal : public visual::MenuBarItem, public core::ParamsContainer {
 public:
 
-    Params<core::Filename> d_script;
+    // Params<core::Filename> d_script;
 
     PythonTerminal()
     : visual::MenuBarItem("Python")
-    , d_script(_init("script","script saved"))
+    // , d_script(_init("script","script saved"))
     , m_show_terminal(false) {
         m_width = 400;
         m_height = 500;
 
         m_id = 0;
-        m_buf.resize(BUFFER_SIZE);
         m_ask_focus = false;
         m_ask_scroll = false;
         m_ask_endline = false;
 
-        d_script.add_callback([this](){
-            std::ifstream t(d_script.getValue());
-            if (! t.is_open()) return;
+        // d_script.add_callback([this](){
+        //     std::ifstream t(d_script.getValue());
+        //     if (! t.is_open()) return;
 
-            std::stringstream buffer;
-            buffer << t.rdbuf();
-            editor.SetText(buffer.str().c_str());
-            m_text_changed = false;
+        //     std::stringstream buffer;
+        //     buffer << t.rdbuf();
+        //     editor.SetText(buffer.str().c_str());
+        //     m_text_changed = false;
 
-            execute_script();
-        });
+        //     execute_script();
+        // });
 
-        m_openFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
-        m_saveAsFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
+        // m_openFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
+        // m_saveAsFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
         m_text_changed = false;
         m_setSize = false;
+
+        load_script();
+    }
+
+    void load_script() {
+        std::string script_file = core::helper::FileRepository::getScenePath() + ".py";
+        std::ifstream t(script_file);
+        if (! t.is_open()) return;
+
+        std::stringstream buffer;
+        buffer << t.rdbuf();
+        editor.SetText(buffer.str().c_str());
+        m_text_changed = false;
     }
 
 //    void loadFromXml(core::helper::TreeElement * e) override {
@@ -217,9 +227,7 @@ public:
 
                 std::string text = var_name + " (" + type_name + ") = " + var_value;
                 if (ImGui::Selectable(text.c_str())) {
-                    m_buf.clear();
-                    m_buf.resize(BUFFER_SIZE);
-                    strncpy(m_buf.data(),var_name.data(),var_name.size());
+                    m_input_buffer = var_name;
                     m_ask_focus = true;
                     m_ask_endline = true;
                 }
@@ -253,28 +261,29 @@ public:
 //            ImGui::EndMainMenuBar();
 //        }
 
-        m_openFileDialog.Display();
-        m_saveAsFileDialog.Display();
+        // m_openFileDialog.Display();
+        // m_saveAsFileDialog.Display();
 
-        if(m_openFileDialog.HasSelected())
-        {
-            load_file(m_openFileDialog.GetSelected().string());
-            m_openFileDialog.ClearSelected();
-            m_openFileDialog.Close();
+        // if(m_openFileDialog.HasSelected())
+        // {
+        //     load_file(m_openFileDialog.GetSelected().string());
+        //     m_openFileDialog.ClearSelected();
+        //     m_openFileDialog.Close();
 
-        }
+        // }
 
-        if(m_saveAsFileDialog.HasSelected())
-        {
-            std::string path = m_saveAsFileDialog.GetSelected().string();
-            doSave(path);
-            d_script.setValue(path);//this will relad the script
+        // if(m_saveAsFileDialog.HasSelected())
+        // {
+        //     // std::string path = m_saveAsFileDialog.GetSelected().string();
+        //     doSave(path);
+        //     // d_script.setValue(path);//this will relad the script
 
-            m_saveAsFileDialog.ClearSelected();
-            m_saveAsFileDialog.Close();
-        }
+        //     m_saveAsFileDialog.ClearSelected();
+        //     m_saveAsFileDialog.Close();
+        // }
 
-        ImGui::Text("%s",d_script.getValue().getPath().c_str());
+        std::string script_file = core::helper::FileRepository::getScenePath() + ".py";
+        ImGui::Text("%s",script_file.c_str());
         editor.Render("TextEditor",ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y-30));
 
         if (editor.IsTextChanged()) {
@@ -292,28 +301,28 @@ public:
             m_terminal.str(std::string());
         }
 
-        ImGui::SameLine();
-        if (ImGui::Button("Open")) {
-            doOpen();
-        }
+        // ImGui::SameLine();
+        // if (ImGui::Button("Open")) {
+        //     doOpen();
+        // }
 
-        if (! d_script.getValue().empty() && m_text_changed) {
+        if (m_text_changed) {
             ImGui::SameLine();
             if (ImGui::Button("Save")) {
-                doSave(d_script.getValue().getPath());
+                doSave(script_file);
             }
         }
 
-        ImGui::SameLine();
-        if (ImGui::Button("Save as")) {
-            doSaveAs();
-        }
+        // ImGui::SameLine();
+        // if (ImGui::Button("Save as")) {
+        //     doSaveAs();
+        // }
 
         ImGui::SameLine();
-        if (! d_script.getValue().empty()) {
-            if (m_text_changed) ImGui::TextColored(ImVec4(255,0,0,255),"%s",d_script.getValue().c_str());
-            else ImGui::TextColored(ImVec4(0,255,0,255),"%s",d_script.getValue().c_str());
-        }
+        // if (! d_script.getValue().empty()) {
+        //     if (m_text_changed) ImGui::TextColored(ImVec4(255,0,0,255),"%s",d_script.getValue().c_str());
+        //     else ImGui::TextColored(ImVec4(0,255,0,255),"%s",d_script.getValue().c_str());
+        // }
     }
 
 //    void testKeys() override {
@@ -327,26 +336,26 @@ public:
 //        }
 //    }
 
-    void load_file(const std::string & path) {
-        d_script.setValue(path);
-    }
+    // void load_file(const std::string & path) {
+    //     d_script.setValue(path);
+    // }
 
-    inline void doOpen() {
-        m_openFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
-        m_openFileDialog.SetTitle("Open script file");
-        m_openFileDialog.SetTypeFilters({ ".py" });
-        if(!m_openFileDialog.IsOpened())
-            m_openFileDialog.Open();
-    }
+    // inline void doOpen() {
+    //     m_openFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
+    //     m_openFileDialog.SetTitle("Open script file");
+    //     m_openFileDialog.SetTypeFilters({ ".py" });
+    //     if(!m_openFileDialog.IsOpened())
+    //         m_openFileDialog.Open();
+    // }
 
-    void doSaveAs() {
-        m_saveAsFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
-    //		fileDialog.
-        m_saveAsFileDialog.SetTitle("Save assist file");
-        m_saveAsFileDialog.SetTypeFilters({ ".py" });
-        if(!m_saveAsFileDialog.IsOpened())
-            m_saveAsFileDialog.Open();
-    }
+    // void doSaveAs() {
+    //     m_saveAsFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
+    // //		fileDialog.
+    //     m_saveAsFileDialog.SetTitle("Save assist file");
+    //     m_saveAsFileDialog.SetTypeFilters({ ".py" });
+    //     if(!m_saveAsFileDialog.IsOpened())
+    //         m_saveAsFileDialog.Open();
+    // }
 
     void doSave(const std::string & path) {
         std::ofstream file(path.c_str());
@@ -364,51 +373,30 @@ public:
     void showPrompt() {
         ImVec2 size(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
 
-        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
-            if (m_id) m_id--;
-            if (m_id<m_history.size()) {
-                m_buf.clear();
-                m_buf.resize(BUFFER_SIZE);
-                strncpy(m_buf.data(),m_history[m_id].data(),m_history[m_id].size());
-            }
-            m_ask_focus = true;
-            m_ask_endline = true;
-            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, ImGuiInputTextFlags_ReadOnly);
-            return;
-        }
-
-        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_DownArrow)) {
-            if (m_history.empty() || m_id>=m_history.size()-1) {
-                m_id = m_history.size();
-                m_buf.clear();
-                m_buf.resize(BUFFER_SIZE);
-            } else {
-                m_id++;
-                m_buf.clear();
-                m_buf.resize(BUFFER_SIZE);
-                strncpy(m_buf.data(),m_history[m_id].data(),m_history[m_id].size());
-            }
-            m_ask_focus = true;
-            m_ask_endline = true;
-            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, ImGuiInputTextFlags_ReadOnly);
-            return;
-        }
-
-        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Space)) {
-            doCompletion();
-            m_ask_focus = true;
-            m_ask_endline = true;
-            ImGui::InputTextMultiline("PythonHistory", m_buf.data(), 0, size, ImGuiInputTextFlags_ReadOnly);
-            return;
-        }
-
         if (ImGui::IsKeyPressed(ImGuiKey_F1)) {
             execute_script();
         }
 
-
         auto input_callback = [](ImGuiInputTextCallbackData * data) -> int {
             PythonTerminal* terminal = (PythonTerminal*)data->UserData;
+
+            if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
+                terminal->doHistoryUp();
+                std::string& str = terminal->m_input_buffer;
+                data->DeleteChars(0, data->BufTextLen);
+                data->InsertChars(0, str.c_str());
+            } else if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_DownArrow)) {
+                terminal->doHistoryDown();
+                std::string& str = terminal->m_input_buffer;
+                data->DeleteChars(0, data->BufTextLen);
+                data->InsertChars(0, str.c_str());
+            } else if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Space)) {
+                terminal->doCompletion();
+                std::string& str = terminal->m_input_buffer;
+                data->DeleteChars(0, data->BufTextLen);
+                data->InsertChars(0, str.c_str());
+            }
+
             if (terminal->m_ask_endline) {
                 data->CursorPos = data->BufTextLen;
                 terminal->m_ask_endline=false;
@@ -420,7 +408,7 @@ public:
         };
 
         ImGuiInputTextFlags input_text_flags = ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_CtrlEnterForNewLine | ImGuiInputTextFlags_NoHorizontalScroll | ImGuiInputTextFlags_AllowTabInput | ImGuiInputTextFlags_CallbackAlways | ImGuiInputTextFlags_AutoSelectAll;
-        if (ImGui::InputTextMultiline("##PythonPrompt", m_buf.data(), m_buf.size(), size, input_text_flags, input_callback ,this)) {
+        if (ImGui::InputTextMultiline("##PythonPrompt", &m_input_buffer, size, input_text_flags, input_callback ,this)) {
             execute_command();
             m_ask_focus = true;
             m_ask_scroll = true;
@@ -475,7 +463,7 @@ public:
         close(saved_stdout);
         close(saved_stderr);
 
-        m_history.push_back(m_buf.data());
+        m_history.push_back(m_input_buffer);
         m_id=m_history.size();
         m_ask_scroll = true;
 
@@ -484,9 +472,9 @@ public:
     }
 
     void execute_command() {
-        if (! m_buf[0]) return;
+        if (m_input_buffer.empty()) return;
 
-        m_terminal << "$ " <<  m_buf.data() << std::endl;
+        m_terminal << "$ " <<  m_input_buffer << std::endl;
 
         // redirect the log to catch C style print
         std::string file("/tmp/assist_log");
@@ -513,7 +501,7 @@ public:
 //        std::cerr.rdbuf( filecpp.rdbuf() );
 //        std::clog.rdbuf( filecpp.rdbuf() );
 
-        pylib::AssistPython::executeCommand(m_buf.data());
+        pylib::AssistPython::executeCommand(m_input_buffer);
 
 //        // Restore old cout.
 //        std::cout.rdbuf( old_cout );
@@ -537,7 +525,7 @@ public:
         close(saved_stdout);
         close(saved_stderr);
 
-        m_history.push_back(m_buf.data());
+        m_history.push_back(m_input_buffer);
         m_id=m_history.size();
         m_ask_scroll = true;
         m_ask_focus = true;
@@ -545,8 +533,7 @@ public:
         fflush(stdout);
         fflush(stderr);
 
-        m_buf.clear();
-        m_buf.resize(BUFFER_SIZE);
+        m_input_buffer.clear();
     }
 
     unsigned extractLastCommand(const std::string& input) {
@@ -574,8 +561,29 @@ public:
         return 0;
     }
 
+    void doHistoryUp() {
+        if (m_id) m_id--;
+        if (m_id<m_history.size()) {
+            m_input_buffer = m_history[m_id];
+        }
+        m_ask_focus = true;
+        m_ask_endline = true;
+    }
+
+    void doHistoryDown() {
+        if (m_history.empty() || m_id>=m_history.size()-1) {
+            m_id = m_history.size();
+            m_input_buffer.clear();
+        } else {
+            m_id++;
+            m_input_buffer = m_history[m_id];
+        }
+        m_ask_focus = true;
+        m_ask_endline = true;
+    }
+
     void doCompletion() {
-        std::string prompt(m_buf.data());
+        std::string prompt = m_input_buffer;
         if (m_cursorPos < (int) prompt.size()) prompt = prompt.substr(0,m_cursorPos);
         unsigned startPos = extractLastCommand(prompt);
         std::string str = prompt.substr(startPos);
@@ -648,12 +656,11 @@ public:
             subcmd = candidates[0].substr(0, getMatchedLen(candidates));
         }
 
-        std::string full_command = prompt.substr(0,startPos) + command + "." + subcmd;
-        m_buf.clear();
-        m_buf.resize(BUFFER_SIZE);
-        strncpy(m_buf.data(), full_command.data(), full_command.size());
+        m_input_buffer = prompt.substr(0,startPos) + command + "." + subcmd;
 
         m_ask_scroll = true;
+        m_ask_focus = true;
+        m_ask_endline = true;
     }
 
     unsigned getMatchedLen(const std::vector<std::string> & candidates) {
@@ -677,7 +684,7 @@ public:
     }
 
 private:
-    std::vector<char> m_buf;
+    std::string m_input_buffer;
     float m_width,m_height,m_bottom_height,m_right_width;
     std::stringstream m_terminal;
     std::vector<std::string> m_history;
@@ -690,8 +697,8 @@ private:
 
     TextEditor editor;
 
-    ImGui::FileBrowser m_openFileDialog;
-    ImGui::FileBrowser m_saveAsFileDialog;
+    // ImGui::FileBrowser m_openFileDialog;
+    // ImGui::FileBrowser m_saveAsFileDialog;
 
     bool m_show_terminal;
     bool m_setSize;

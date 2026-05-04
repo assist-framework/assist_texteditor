@@ -108,14 +108,11 @@
                             "base_calls": [
                                 "TBaseWidgetData<core::TextFile>(d)"
                             ],
-                            "initializers": [
-                                "m_open(false)"
-                            ]
+                            "initializers": []
                         }
                     ],
                     "members": {
                         "m_buf": "std::vector<char>",
-                        "m_open": "bool",
                         "m_openFileDialog": "ImGui::FileBrowser"
                     },
                     "methods": [
@@ -126,7 +123,7 @@
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "574ab9e304be4955",
+            "file_hash": "9a9d06b99027e434",
             "include_path": "assist/visual/widget/TextFileWidget.h"
         },
         "src/initPlugin.cpp": {
