@@ -284,7 +284,13 @@ public:
 
         std::string script_file = core::helper::FileRepository::getScenePath() + ".py";
         ImGui::Text("%s",script_file.c_str());
+        ImVec2 base = ImGui::GetCursorScreenPos();
         editor.Render("TextEditor",ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y-30));
+        if (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) &&
+            ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Space))
+        {
+            triggerEditorCompletion();
+        }
 
         if (editor.IsTextChanged()) {
             m_text_changed = true;
@@ -301,11 +307,6 @@ public:
             m_terminal.str(std::string());
         }
 
-        // ImGui::SameLine();
-        // if (ImGui::Button("Open")) {
-        //     doOpen();
-        // }
-
         if (m_text_changed) {
             ImGui::SameLine();
             if (ImGui::Button("Save")) {
@@ -313,49 +314,60 @@ public:
             }
         }
 
-        // ImGui::SameLine();
-        // if (ImGui::Button("Save as")) {
-        //     doSaveAs();
-        // }
 
-        ImGui::SameLine();
-        // if (! d_script.getValue().empty()) {
-        //     if (m_text_changed) ImGui::TextColored(ImVec4(255,0,0,255),"%s",d_script.getValue().c_str());
-        //     else ImGui::TextColored(ImVec4(0,255,0,255),"%s",d_script.getValue().c_str());
+        // if (m_show_completion) {
+
+            auto cursor = editor.GetCursorPosition();
+
+            // ⚠️ approximation simple (à améliorer selon ton TextEditor)
+
+
+            float charW = 8.0f;
+            float lineH = 16.0f;
+
+            ImVec2 popupPos(
+                base.x + cursor.mColumn * charW,
+                base.y + cursor.mLine * lineH + lineH
+            );
+
+            ImGui::SetNextWindowPos(popupPos);
+            ImGui::SetNextWindowSize(ImVec2(200, 150));
+
+            // std::cout << getCurrentWord() << std::endl;
+            ImGui::BeginTooltip();
+
+            // if (ImGui::BeginMenu("menucompletion")) {
+                for (auto& item : m_completion_items) {
+                    if (ImGui::MenuItem(item.c_str())) {
+                        applyCompletion(item);
+                        m_show_completion = false;
+                    }
+                }
+
+                // ImGui::EndMenu();
+            // }
+            ImGui::EndTooltip();
         // }
     }
 
-//    void testKeys() override {
-//        if(visual::testCtrl_plus_Key(ImGuiKey_S)) {
-//            if (! d_script.getValue().empty()) {
-//                doSave(d_script.getValue());
-//            }
-//        } else if(visual::testCtrl_plus_Key(ImGuiKey_R)) {
-//            execute_script();
-//            m_ask_scroll = true;
-//        }
-//    }
+    void applyCompletion(const std::string& item) {
+        auto cursor = editor.GetCursorPosition();
+        auto line = editor.GetCurrentLineText();
 
-    // void load_file(const std::string & path) {
-    //     d_script.setValue(path);
-    // }
+        int col = cursor.mColumn;
 
-    // inline void doOpen() {
-    //     m_openFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
-    //     m_openFileDialog.SetTitle("Open script file");
-    //     m_openFileDialog.SetTypeFilters({ ".py" });
-    //     if(!m_openFileDialog.IsOpened())
-    //         m_openFileDialog.Open();
-    // }
+        int start = col;
+        while (start > 0 &&
+              (isalnum(line[start - 1]) || line[start - 1] == '_')) {
+            start--;
+        }
 
-    // void doSaveAs() {
-    //     m_saveAsFileDialog.SetPwd(assist::core::helper::FileRepository::getScenePath());
-    // //		fileDialog.
-    //     m_saveAsFileDialog.SetTitle("Save assist file");
-    //     m_saveAsFileDialog.SetTypeFilters({ ".py" });
-    //     if(!m_saveAsFileDialog.IsOpened())
-    //         m_saveAsFileDialog.Open();
-    // }
+        TextEditor::Coordinates startPos(cursor.mLine, start);
+        TextEditor::Coordinates endPos(cursor.mLine, col);
+
+        editor.SetSelection(startPos, endPos);
+        editor.InsertText(item);
+    }
 
     void doSave(const std::string & path) {
         std::ofstream file(path.c_str());
@@ -369,6 +381,53 @@ public:
         std::cerr << "Cannot write in file " << path.c_str() << std::endl;
     }
 
+    std::string getCurrentWord()
+    {
+        auto cursor = editor.GetCursorPosition();
+        auto line = editor.GetCurrentLineText();
+
+        if (line.empty())
+            return "";
+
+        int col = std::min<int>(cursor.mColumn, (int)line.size());
+        if (col <= 0) return "";
+
+        int start = col;
+
+        auto isExprChar = [](char c) {
+            return std::isalnum((unsigned char)c) ||
+                   c == '_' || c == '.';
+        };
+
+        while (start > 0 && isExprChar(line[start - 1]))
+            start--;
+
+        return line.substr(start, col - start);
+    }
+
+    std::vector<std::string> getPythonCompletions(const std::string& prefix) {
+        std::vector<std::string> results;
+
+        PyObject *main = PyImport_AddModule("__main__");
+        PyObject *dict = PyModule_GetDict(main);
+
+        PyObject *keys = PyDict_Keys(dict);
+        Py_ssize_t size = PyList_Size(keys);
+
+        for (Py_ssize_t i = 0; i < size; i++) {
+            PyObject* key = PyList_GetItem(keys, i);
+
+            if (PyUnicode_Check(key)) {
+                std::string name = PyUnicode_AsUTF8(key);
+                if (name.rfind(prefix, 0) == 0) {
+                    results.push_back(name);
+                }
+            }
+        }
+
+        Py_DECREF(keys);
+        return results;
+    }
 
     void showPrompt() {
         ImVec2 size(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
@@ -683,6 +742,12 @@ public:
         return max_len;
     }
 
+    void triggerEditorCompletion() {
+        m_completion_base = getCurrentWord();
+        m_completion_items = getPythonCompletions(m_completion_base);
+        m_show_completion = true;//!m_completion_items.empty();
+    }
+
 private:
     std::string m_input_buffer;
     float m_width,m_height,m_bottom_height,m_right_width;
@@ -697,11 +762,12 @@ private:
 
     TextEditor editor;
 
-    // ImGui::FileBrowser m_openFileDialog;
-    // ImGui::FileBrowser m_saveAsFileDialog;
-
     bool m_show_terminal;
     bool m_setSize;
+
+    bool m_show_completion = false;
+    std::vector<std::string> m_completion_items;
+    std::string m_completion_base;
 };
 
 }

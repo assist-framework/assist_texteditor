@@ -108,6 +108,8 @@
                         "m_ask_focus": "bool",
                         "m_ask_scroll": "bool",
                         "m_bottom_height": "float",
+                        "m_completion_base": "std::string",
+                        "m_completion_items": "std::vector<std::string>",
                         "m_cursorPos": "int",
                         "m_height": "float",
                         "m_history": "std::vector<std::string>",
@@ -115,6 +117,7 @@
                         "m_input_buffer": "std::string",
                         "m_right_width": "float",
                         "m_setSize": "bool",
+                        "m_show_completion": "bool",
                         "m_show_terminal": "bool",
                         "m_terminal": "std::stringstream",
                         "m_text_changed": "bool",
@@ -129,7 +132,10 @@
                         "void showTerminal()",
                         "void showVariablesFile()",
                         "void showScriptFile()",
+                        "void applyCompletion(const std::string& item)",
                         "void doSave(const std::string & path)",
+                        "std::string getCurrentWord()",
+                        "std::vector<std::string> getPythonCompletions(const std::string& prefix)",
                         "void showPrompt()",
                         "void execute_script()",
                         "void execute_command()",
@@ -137,12 +143,13 @@
                         "void doHistoryUp()",
                         "void doHistoryDown()",
                         "void doCompletion()",
-                        "unsigned getMatchedLen(const std::vector<std::string> & candidates)"
+                        "unsigned getMatchedLen(const std::vector<std::string> & candidates)",
+                        "void triggerEditorCompletion()"
                     ],
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "9b9487aaf76057e9",
+            "file_hash": "c0c8a2b24b3e052d",
             "include_path": "assist/pylib/imgui/PythonTerminal.h"
         },
         "src/initPlugin.cpp": {
