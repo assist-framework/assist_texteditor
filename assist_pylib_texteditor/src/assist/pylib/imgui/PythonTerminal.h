@@ -18,6 +18,12 @@ namespace assist::pylib {
 class PythonTerminal : public visual::MenuBarItem, public core::ParamsContainer {
 public:
 
+    enum class FocusTarget {
+        None,
+        Input,
+        Editor
+    };
+
     // Params<core::Filename> d_script;
 
     PythonTerminal()
@@ -238,59 +244,14 @@ public:
     }
 
     void showScriptFile() {
-//        if (ImGui::BeginMainMenuBar())
-//        {
-//            if (ImGui::BeginMenu("Python")) {
-//                if (ImGui::MenuItem("Open script")) {
-//                    doOpen();
-//                }
-
-//                if (! d_script.getValue().empty()) {
-//                    if (ImGui::MenuItem("Save script")) {
-//                        doSave(d_script.getValue().getPath());
-//                    }
-//                }
-
-//                if (ImGui::MenuItem("Save script as")) {
-//                    doSaveAs();
-//                }
-
-//                ImGui::EndMenu();
-//            }
-
-//            ImGui::EndMainMenuBar();
-//        }
-
-        // m_openFileDialog.Display();
-        // m_saveAsFileDialog.Display();
-
-        // if(m_openFileDialog.HasSelected())
-        // {
-        //     load_file(m_openFileDialog.GetSelected().string());
-        //     m_openFileDialog.ClearSelected();
-        //     m_openFileDialog.Close();
-
-        // }
-
-        // if(m_saveAsFileDialog.HasSelected())
-        // {
-        //     // std::string path = m_saveAsFileDialog.GetSelected().string();
-        //     doSave(path);
-        //     // d_script.setValue(path);//this will relad the script
-
-        //     m_saveAsFileDialog.ClearSelected();
-        //     m_saveAsFileDialog.Close();
-        // }
-
         std::string script_file = core::helper::FileRepository::getScenePath() + ".py";
         ImGui::Text("%s",script_file.c_str());
-        ImVec2 base = ImGui::GetCursorScreenPos();
+
         editor.Render("TextEditor",ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y-30));
-        if (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows) &&
-            ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Space))
-        {
-            triggerEditorCompletion();
-        }
+        if (m_completion_open && m_focus == FocusTarget::Editor) computeEditorCursorPos();
+
+        if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows))
+            m_focus = FocusTarget::Editor;
 
         if (editor.IsTextChanged()) {
             m_text_changed = true;
@@ -313,44 +274,76 @@ public:
                 doSave(script_file);
             }
         }
+    }
 
+    void computeEditorCursorPos() {
+        auto cursor = editor.GetCursorPosition();
 
-        // if (m_show_completion) {
+        ImVec2 origin = ImGui::GetItemRectMin();
+        float lineH = ImGui::GetTextLineHeight();
 
-            auto cursor = editor.GetCursorPosition();
+        // base position (ligne)
+        float y = origin.y + cursor.mLine * lineH + lineH;
 
-            // ⚠️ approximation simple (à améliorer selon ton TextEditor)
+        // récupère la ligne actuelle
+        std::string line = editor.GetCurrentLineText();
 
+        // texte avant curseur
+        int col = std::min<int>(cursor.mColumn, (int)line.size());
+        std::string before = line.substr(0, col);
 
-            float charW = 8.0f;
-            float lineH = 16.0f;
+        // IMPORTANT: calcule largeur réelle (monospace approx OK)
+        float x = origin.x + ImGui::CalcTextSize(before.c_str()).x;
 
-            ImVec2 popupPos(
-                base.x + cursor.mColumn * charW,
-                base.y + cursor.mLine * lineH + lineH
-            );
-
-            ImGui::SetNextWindowPos(popupPos);
-            ImGui::SetNextWindowSize(ImVec2(200, 150));
-
-            // std::cout << getCurrentWord() << std::endl;
-            ImGui::BeginTooltip();
-
-            // if (ImGui::BeginMenu("menucompletion")) {
-                for (auto& item : m_completion_items) {
-                    if (ImGui::MenuItem(item.c_str())) {
-                        applyCompletion(item);
-                        m_show_completion = false;
-                    }
-                }
-
-                // ImGui::EndMenu();
-            // }
-            ImGui::EndTooltip();
-        // }
+        m_completion_pos = ImVec2(x, y);
     }
 
     void applyCompletion(const std::string& item) {
+        if (m_focus == FocusTarget::Editor) {
+            applyCompletionEditor(item);
+        } else if (m_focus == FocusTarget::Input) {
+            applyCompletionInput(item);
+        }
+    }
+
+    void applyCompletionInput(const std::string& item)
+    {
+        // sécurité
+        if (m_cursorPos < 0 || m_cursorPos > (int)m_input_buffer.size())
+            m_cursorPos = (int)m_input_buffer.size();
+
+        // buffer local modifiable (IMPORTANT: on travaille sur m_input_buffer)
+        std::string& buf = m_input_buffer;
+
+        int col = m_cursorPos;
+
+        // remonter jusqu'au début du "mot"
+        auto isWordChar = [](char c) {
+            return std::isalnum((unsigned char)c) || c == '_';
+        };
+
+        int start = col;
+        while (start > 0 && isWordChar(buf[start - 1])) {
+            start--;
+        }
+
+        int end = col;
+
+        // 1) supprimer l'ancien mot
+        buf.erase(start, end - start);
+
+        // 2) insérer la complétion
+        buf.insert(start, item);
+
+        // 3) repositionner curseur à la fin du mot inséré
+        m_cursorPos = start + (int)item.size();
+
+        // 4) forcer ImGui à sync le curseur (IMPORTANT)
+        m_ask_endline = true;
+        m_ask_focus = true;
+    }
+
+    void applyCompletionEditor(const std::string& item) {
         auto cursor = editor.GetCursorPosition();
         auto line = editor.GetCurrentLineText();
 
@@ -365,9 +358,15 @@ public:
         TextEditor::Coordinates startPos(cursor.mLine, start);
         TextEditor::Coordinates endPos(cursor.mLine, col);
 
+        editor.SetCursorPosition(startPos);   // IMPORTANT
         editor.SetSelection(startPos, endPos);
+
+        editor.Delete(); // <- clé du fix (force l’effacement)
+
         editor.InsertText(item);
     }
+
+
 
     void doSave(const std::string & path) {
         std::ofstream file(path.c_str());
@@ -429,11 +428,136 @@ public:
         return results;
     }
 
+    void computeInputCursorPos() {
+        if (m_focus == FocusTarget::Input) {
+            ImVec2 input_pos = ImGui::GetItemRectMin();
+            ImVec2 cursor_screen = input_pos;
+
+            std::string before_cursor = m_input_buffer.substr(0, m_cursorPos);
+
+            // découpe lignes (multiline)
+            size_t last_newline = before_cursor.find_last_of('\n');
+
+            std::string current_line = (last_newline == std::string::npos)
+                ? before_cursor
+                : before_cursor.substr(last_newline + 1);
+
+            // offset X = largeur de la ligne courante
+            cursor_screen.x += ImGui::CalcTextSize(current_line.c_str()).x;
+
+            // offset Y = nombre de lignes * hauteur ligne
+            int line_count = std::count(before_cursor.begin(), before_cursor.end(), '\n');
+
+            cursor_screen.y += line_count * ImGui::GetTextLineHeight();
+
+            // petite marge
+            cursor_screen.y += ImGui::GetTextLineHeight();
+
+            m_completion_pos = cursor_screen;
+        }
+    }
+
+    int getCursorIndex() {
+        auto cursor = editor.GetCursorPosition();
+        std::string text = editor.GetText();
+
+        int line = 0;
+        int col  = 0;
+        int index = 0;
+
+        for (int i = 0; i < (int)text.size(); ++i)
+        {
+            if (line == cursor.mLine && col == cursor.mColumn)
+                return index;
+
+            if (text[i] == '\n')
+            {
+                line++;
+                col = 0;
+            }
+            else
+            {
+                col++;
+            }
+
+            index++;
+        }
+
+        return index;
+    }
+
     void showPrompt() {
         ImVec2 size(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
 
         if (ImGui::IsKeyPressed(ImGuiKey_F1)) {
             execute_script();
+        }
+
+        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Space)) {
+            if (m_focus == FocusTarget::Input) {
+                m_completion_items = doCompletion(m_input_buffer,m_cursorPos);
+            } else if (m_focus == FocusTarget::Editor) {
+                m_completion_items = doCompletion(editor.GetText(),getCursorIndex());
+            }
+
+            m_completion_open = !m_completion_items.empty();
+
+            if(m_completion_open) {
+                m_completion_index = 0;
+                computeInputCursorPos();
+            }
+        }
+
+
+        if (m_completion_open) {
+            if (ImGui::IsKeyPressed(ImGuiKey_DownArrow)) {
+                m_completion_index = (m_completion_index + 1) % m_completion_items.size();
+            }
+            if (ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
+                m_completion_index = (m_completion_index - 1 + m_completion_items.size()) % m_completion_items.size();
+            }
+
+            if (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_Tab)) {
+                applyCompletion(m_completion_items[m_completion_index].first);
+                m_completion_open = false;
+            }
+
+            if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+                m_completion_open = false;
+            }
+        }
+
+        if (m_completion_open) {
+            ImGui::SetNextWindowPos(m_completion_pos);
+            ImGui::SetNextWindowSize(ImVec2(300, 200));
+
+            ImGui::Begin("##completion_popup",
+                nullptr,
+                ImGuiWindowFlags_NoTitleBar |
+                ImGuiWindowFlags_NoResize |
+                ImGuiWindowFlags_NoMove |
+                ImGuiWindowFlags_NoSavedSettings |
+                ImGuiWindowFlags_AlwaysAutoResize
+            );
+
+            for (int i = 0; i < (int)m_completion_items.size(); i++) {
+                const auto& item = m_completion_items[i];
+
+                bool selected = (i == m_completion_index);
+
+                if (selected)
+                    ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(100,100,255,255));
+
+                if (ImGui::Selectable(item.first.c_str(), selected)) {
+                    applyCompletion(item.first);
+                    m_completion_open = false;
+                }
+
+                if (selected)
+                    ImGui::PopStyleColor();
+            }
+
+            ImGui::End();
         }
 
         auto input_callback = [](ImGuiInputTextCallbackData * data) -> int {
@@ -449,13 +573,7 @@ public:
                 std::string& str = terminal->m_input_buffer;
                 data->DeleteChars(0, data->BufTextLen);
                 data->InsertChars(0, str.c_str());
-            } else if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Space)) {
-                terminal->doCompletion();
-                std::string& str = terminal->m_input_buffer;
-                data->DeleteChars(0, data->BufTextLen);
-                data->InsertChars(0, str.c_str());
             }
-
             if (terminal->m_ask_endline) {
                 data->CursorPos = data->BufTextLen;
                 terminal->m_ask_endline=false;
@@ -478,6 +596,9 @@ public:
             if (ImGui::GetActiveID() == id) m_ask_focus = false;
             ImGui::ActivateItemByID(id);
         }
+
+        if (ImGui::IsItemActive())
+            m_focus = FocusTarget::Input;
 
     }
 
@@ -595,29 +716,18 @@ public:
         m_input_buffer.clear();
     }
 
-    unsigned extractLastCommand(const std::string& input) {
-        bool insideSingleQuote = false;  // Pour les guillemets simples
-        bool insideDoubleQuote = false;  // Pour les guillemets doubles
+    std::string getExprBeforeCursor(const std::string& text, int cursor)
+    {
+        int i = cursor;
 
-        // On parcourt la chaîne de droite à gauche
-        for (size_t i = input.length(); i > 0; --i) {
-            char c = input[i - 1];
+        auto isExprChar = [](char c) {
+            return std::isalnum((unsigned char)c) || c == '_' || c == '.';
+        };
 
-            // Gérer l'entrée dans une chaîne de caractères
-            if (c == '"' && !insideSingleQuote) {
-                insideDoubleQuote = !insideDoubleQuote;
-            } else if (c == '\'' && !insideDoubleQuote) {
-                insideSingleQuote = !insideSingleQuote;
-            }
+        while (i > 0 && isExprChar(text[i - 1]))
+            i--;
 
-            // Si on est en dehors des guillemets et qu'on rencontre un séparateur, on marque la position
-            if (!insideSingleQuote && !insideDoubleQuote && (c == ' ' || c == '=')) {
-                return i;  // On marque cette position comme début de la commande
-            }
-        }
-
-        // Retourne la sous-chaîne depuis le début de la dernière commande
-        return 0;
+        return text.substr(i, cursor - i);
     }
 
     void doHistoryUp() {
@@ -641,22 +751,23 @@ public:
         m_ask_endline = true;
     }
 
-    void doCompletion() {
-        std::string prompt = m_input_buffer;
-        if (m_cursorPos < (int) prompt.size()) prompt = prompt.substr(0,m_cursorPos);
-        unsigned startPos = extractLastCommand(prompt);
-        std::string str = prompt.substr(startPos);
+    std::vector<std::pair<std::string,bool>> doCompletion(std::string prompt,unsigned cursor) {
+        std::vector<std::pair<std::string,bool>> candidates;
 
-        size_t npos = str.find_last_of('.');
-        if (npos==std::string::npos) return;
+        if (m_cursorPos < (int) prompt.size()) prompt = prompt.substr(0,cursor);
+        std::string expr = getExprBeforeCursor(prompt, cursor);
 
-        std::string command = str.substr(0,npos);
-        std::string subcmd = str.substr(npos+1,str.size());
+        size_t dot = expr.rfind('.');
+        if (dot == std::string::npos)
+            return {};
+
+        std::string command = expr.substr(0, dot);
+        std::string subcmd  = expr.substr(dot + 1);
 
         PyObject *pName = PyUnicode_FromString("__main__");
         if (pName == NULL) {
             std::cerr << "No module __main__" << std::endl;
-            return;
+            return candidates;
         }
 
         PyObject *pModule = PyImport_Import(pName);
@@ -664,19 +775,19 @@ public:
 
         if (pModule == NULL) {
             std::cerr << "No module __main__" << std::endl;
-            return;
+            return candidates;
         }
 
         PyObject * pDict = PyModule_GetDict(pModule);
         if (pDict == NULL) {
             std::cerr << "No dictionary " << std::endl;
-            return;
+            return candidates;
         }
 
         PyObject *res = PyRun_String(command.c_str(), Py_eval_input, pDict, pDict);
 
-        std::vector<std::string> candidates;
-        std::vector<bool> isfonction;
+//        std::vector<std::string> candidates;
+//        std::vector<bool> isfonction;
         if (res) {
             PyObject *resDict = PyObject_GenericGetDict(res, NULL);
 
@@ -685,8 +796,7 @@ public:
                 for (Py_ssize_t i = 0; PyDict_Next(resDict, &i, &pKey, &pValue);) {
                     std::string fct_name(PyUnicode_AsUTF8(pKey));
                     if (fct_name.substr(0, subcmd.size()) == subcmd) {
-                        candidates.push_back(fct_name);
-                        isfonction.push_back(PyCallable_Check(pValue));
+                        candidates.push_back({fct_name,PyCallable_Check(pValue)});
                     }
                 }
             } else {
@@ -694,59 +804,60 @@ public:
                 for (Py_ssize_t i = 0; PyDict_Next(Py_TYPE(res)->tp_dict, &i, &pKey, &pValue);) {
                     std::string fct_name(PyUnicode_AsUTF8(pKey));
                     if (fct_name.substr(0, subcmd.size()) == subcmd) {
-                        candidates.push_back(fct_name);
-                        isfonction.push_back(PyCallable_Check(pValue));
+                        candidates.push_back({fct_name,PyCallable_Check(pValue)});
                     }
                 }
             }
         }
 
-        if (candidates.size() == 0) return;
-        else if (candidates.size() == 1) {
-            subcmd = candidates[0];
-        } else {
-            m_terminal << "Completion candidates are = " << std::endl;
-            for (unsigned i = 0; i < candidates.size(); i++) {
-                if (isfonction[i]) m_terminal << "-" << candidates[i] << "(...)" << std::endl;
-                else m_terminal << "\t" << candidates[i] << std::endl;
-            }
+        return candidates;
 
-            // Affichage de la première complétion possible
-            subcmd = candidates[0].substr(0, getMatchedLen(candidates));
-        }
+//        if (candidates.size() == 0) return;
+//        else if (candidates.size() == 1) {
+//            subcmd = candidates[0];
+//        } else {
+//            m_terminal << "Completion candidates are = " << std::endl;
+//            for (unsigned i = 0; i < candidates.size(); i++) {
+//                if (isfonction[i]) m_terminal << "-" << candidates[i] << "(...)" << std::endl;
+//                else m_terminal << "\t" << candidates[i] << std::endl;
+//            }
 
-        m_input_buffer = prompt.substr(0,startPos) + command + "." + subcmd;
+//            // Affichage de la première complétion possible
+//            subcmd = candidates[0].substr(0, getMatchedLen(candidates));
+//        }
 
-        m_ask_scroll = true;
-        m_ask_focus = true;
-        m_ask_endline = true;
+//        m_input_buffer = prompt.substr(0,startPos) + command + "." + subcmd;
+
+//        m_ask_scroll = true;
+//        m_ask_focus = true;
+//        m_ask_endline = true;
     }
 
-    unsigned getMatchedLen(const std::vector<std::string> & candidates) {
-        unsigned max_len = 0;
-        for (unsigned i=0;i<candidates.size();i++) {
-            max_len = std::max(max_len,(unsigned) candidates[i].size());
-        }
+//    unsigned getMatchedLen(const std::vector<std::string> & candidates) {
+//        unsigned max_len = 0;
+//        for (unsigned i=0;i<candidates.size();i++) {
+//            max_len = std::max(max_len,(unsigned) candidates[i].size());
+//        }
 
-        for (unsigned m=0;m<max_len;m++) {
-            if (candidates[0].size() <= m) return m;
-            char c = candidates[0][m];
+//        for (unsigned m=0;m<max_len;m++) {
+//            if (candidates[0].size() <= m) return m;
+//            char c = candidates[0][m];
 
-            for (unsigned i=1; i<candidates.size();i++) {
-                if (candidates[i].size() <= m || candidates[i][m] != c) {
-                    return m;
-                }
-            }
-        }
+//            for (unsigned i=1; i<candidates.size();i++) {
+//                if (candidates[i].size() <= m || candidates[i][m] != c) {
+//                    return m;
+//                }
+//            }
+//        }
 
-        return max_len;
-    }
+//        return max_len;
+//    }
 
-    void triggerEditorCompletion() {
-        m_completion_base = getCurrentWord();
-        m_completion_items = getPythonCompletions(m_completion_base);
-        m_show_completion = true;//!m_completion_items.empty();
-    }
+//    void triggerEditorCompletion() {
+//        m_completion_base = getCurrentWord();
+//        m_completion_items = getPythonCompletions(m_completion_base);
+//        m_show_completion = true;//!m_completion_items.empty();
+//    }
 
 private:
     std::string m_input_buffer;
@@ -766,8 +877,15 @@ private:
     bool m_setSize;
 
     bool m_show_completion = false;
-    std::vector<std::string> m_completion_items;
-    std::string m_completion_base;
+    std::vector<std::pair<std::string,bool> > m_completion_items;
+    ImVec2 m_show_position;
+//    std::string m_completion_base;
+
+    int m_completion_index = 0;
+    bool m_completion_open = false;
+    ImVec2 m_completion_pos;
+
+    FocusTarget m_focus = FocusTarget::None;
 };
 
 }
