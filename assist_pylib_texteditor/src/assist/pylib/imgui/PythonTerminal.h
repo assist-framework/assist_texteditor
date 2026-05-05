@@ -15,7 +15,7 @@
 
 namespace assist::pylib {
 
-class PythonTerminal : public visual::MenuBarItem, public core::ParamsContainer {
+class BasePythonTerminal : public core::ParamsContainer {
 public:
 
     enum class FocusTarget {
@@ -24,36 +24,20 @@ public:
         Editor
     };
 
-    // Params<core::Filename> d_script;
+    Params<unsigned> m_bottom_height;
+    Params<unsigned> m_right_width;
 
-    PythonTerminal()
-    : visual::MenuBarItem("Python")
-    // , d_script(_init("script","script saved"))
-    , m_show_terminal(false) {
-        m_width = 400;
-        m_height = 500;
-
+    BasePythonTerminal()
+    : m_bottom_height(_init((unsigned) 400,"bottom_height","width of the terminal"))
+    , m_right_width(_init((unsigned) 500,"right_width","height of the input"))
+    {
         m_id = 0;
         m_ask_focus = false;
         m_ask_scroll = false;
         m_ask_endline = false;
 
-        // d_script.add_callback([this](){
-        //     std::ifstream t(d_script.getValue());
-        //     if (! t.is_open()) return;
-
-        //     std::stringstream buffer;
-        //     buffer << t.rdbuf();
-        //     editor.SetText(buffer.str().c_str());
-        //     m_text_changed = false;
-
-        //     execute_script();
-        // });
-
-        // m_openFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
-        // m_saveAsFileDialog = ImGui::FileBrowser(ImGuiFileBrowserFlags_EnterNewFilename);
         m_text_changed = false;
-        m_setSize = false;
+
 
         load_script();
     }
@@ -69,51 +53,28 @@ public:
         m_text_changed = false;
     }
 
-//    void loadFromXml(core::helper::TreeElement * e) override {
-//        visual::BaseCustomGUI::loadFromXml(e);
-//    }
-
-//    void saveToXml(core::helper::TreeElement * e) override {
-//        visual::BaseCustomGUI::saveToXml(e);
-//    }
-
-    void select() override {
-        m_show_terminal = true;
-        m_setSize = true;
-    }
-
-    void update() override {
-        if (m_show_terminal) {
-            ImGui::Begin("PythonTerminal",&m_show_terminal);
-
-            ImGuiID id((long) this);
-
-            if (m_setSize) ImGui::BeginChild(id,ImVec2(800,600));
-            else ImGui::BeginChild(id);
-
-            draw_terminal();
-
-            ImGui::EndChild();
-
-            ImGui::End();
-        }
-        m_setSize = false;
-    }
-
     void draw_terminal() {
-        visual::Splitter("##PythonSplitterTerminal", false, 4.0f, &m_height, &m_bottom_height, 200.0f, 20.0f);
-        m_bottom_height=ImGui::GetContentRegionAvail().y - m_height - 10;
+//        std::cout << "W = " << width << " heigh=" << height << std::endl;
 
-        ImGui::BeginChild("PythonLog", ImVec2(0, m_height),false);
-            visual::Splitter("##PythonSplitterScript", true, 4.0f, &m_width, &m_right_width, 200.0f, 10.0f);
-            m_right_width=ImGui::GetContentRegionAvail().x - m_width - 10;
+        float bottom_height = m_bottom_height.getValue();
+        float right_width = m_right_width.getValue();
+
+        float width = ImGui::GetContentRegionAvail().x - right_width - 10;
+        float height = ImGui::GetContentRegionAvail().y - bottom_height - 10;
+
+        visual::Splitter("##PythonSplitterTerminal", false, 4.0f, &height, &bottom_height, 200.0f, 20.0f);
+        m_bottom_height.setValue(ImGui::GetContentRegionAvail().y - height - 10);
+
+        ImGui::BeginChild("PythonLog", ImVec2(0, height),false);
+            visual::Splitter("##PythonSplitterScript", true, 4.0f, &width, &right_width, 200.0f, 10.0f);
+            m_right_width.setValue(ImGui::GetContentRegionAvail().x - width - 10);
 
 
-            ImGui::BeginChild("PythonLogConsol", ImVec2(m_width,m_height),false,ImGuiWindowFlags_HorizontalScrollbar);
+            ImGui::BeginChild("PythonLogConsol", ImVec2(width,height),false,ImGuiWindowFlags_HorizontalScrollbar);
                 showTerminal();
             ImGui::EndChild();
             ImGui::SameLine();
-            ImGui::BeginChild("PythonLogScript", ImVec2(m_right_width,0),false);
+            ImGui::BeginChild("PythonLogScript", ImVec2(right_width,0),false);
 
                 ImGui::BeginTabBar("AdditionalView",ImGuiTabBarFlags_Reorderable);
                 if (ImGui::BeginTabItem("script")) {
@@ -133,36 +94,12 @@ public:
             ImGui::EndChild();
         ImGui::EndChild();
 
-        ImGui::BeginChild("PythonCommand", ImVec2(0, m_bottom_height),false);
-//            ImGui::BeginChild("PythonEditConsol", ImVec2(ImGui::GetContentRegionAvail().x-100,0),false);
-                showPrompt();
-//            ImGui::EndChild();
-//            ImGui::SameLine();
-//            ImGui::BeginChild("PythonLogExec", ImVec2(100,0),false);
-//                if (ImGui::Button("Run Command")) {
-//                    execute_command();
-//                }
-
-//                if (ImGui::Button("Run Script")) {
-//                    execute_script();
-//                }
-//            ImGui::EndChild();
+        ImGui::BeginChild("PythonCommand", ImVec2(0, bottom_height),false);
+            showPrompt();
         ImGui::EndChild();
     }
 
     void showTerminal() {
-        //        ImGui::Text("%s",m_terminal.str().c_str());
-
-
-        // auto log_input_callback = [](ImGuiInputTextCallbackData * data) -> int {
-        //     PythonTerminal* terminal = (PythonTerminal*)data->UserData;
-        //     if (terminal->m_ask_scroll) {
-        //         data->CursorPos = data->BufTextLen;
-        //         terminal->m_ask_scroll = false;
-        //     }
-        //     return 0;
-        // };
-
         ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(0,255,0,255));
         ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(0,0,0,255));
 
@@ -561,7 +498,7 @@ public:
         }
 
         auto input_callback = [](ImGuiInputTextCallbackData * data) -> int {
-            PythonTerminal* terminal = (PythonTerminal*)data->UserData;
+            BasePythonTerminal* terminal = (BasePythonTerminal*)data->UserData;
 
             if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
                 terminal->doHistoryUp();
@@ -670,23 +607,7 @@ public:
         dup2(log, 1);
         dup2(log, 2);
 
-
-//        std::streambuf* old_cout = std::cout.rdbuf();
-//        std::streambuf* old_cerr = std::cerr.rdbuf();
-//        std::streambuf* old_clog = std::clog.rdbuf();
-//        std::ifstream filecpp("/tmp/assist_log");
-
-
-//        std::cout.rdbuf( filecpp.rdbuf() );
-//        std::cerr.rdbuf( filecpp.rdbuf() );
-//        std::clog.rdbuf( filecpp.rdbuf() );
-
         pylib::AssistPython::executeCommand(m_input_buffer);
-
-//        // Restore old cout.
-//        std::cout.rdbuf( old_cout );
-//        std::cerr.rdbuf( old_cerr );
-//        std::clog.rdbuf( old_clog );
 
         fflush(stdout);
         fflush(stderr);
@@ -811,57 +732,12 @@ public:
         }
 
         return candidates;
-
-//        if (candidates.size() == 0) return;
-//        else if (candidates.size() == 1) {
-//            subcmd = candidates[0];
-//        } else {
-//            m_terminal << "Completion candidates are = " << std::endl;
-//            for (unsigned i = 0; i < candidates.size(); i++) {
-//                if (isfonction[i]) m_terminal << "-" << candidates[i] << "(...)" << std::endl;
-//                else m_terminal << "\t" << candidates[i] << std::endl;
-//            }
-
-//            // Affichage de la première complétion possible
-//            subcmd = candidates[0].substr(0, getMatchedLen(candidates));
-//        }
-
-//        m_input_buffer = prompt.substr(0,startPos) + command + "." + subcmd;
-
-//        m_ask_scroll = true;
-//        m_ask_focus = true;
-//        m_ask_endline = true;
     }
 
-//    unsigned getMatchedLen(const std::vector<std::string> & candidates) {
-//        unsigned max_len = 0;
-//        for (unsigned i=0;i<candidates.size();i++) {
-//            max_len = std::max(max_len,(unsigned) candidates[i].size());
-//        }
-
-//        for (unsigned m=0;m<max_len;m++) {
-//            if (candidates[0].size() <= m) return m;
-//            char c = candidates[0][m];
-
-//            for (unsigned i=1; i<candidates.size();i++) {
-//                if (candidates[i].size() <= m || candidates[i][m] != c) {
-//                    return m;
-//                }
-//            }
-//        }
-
-//        return max_len;
-//    }
-
-//    void triggerEditorCompletion() {
-//        m_completion_base = getCurrentWord();
-//        m_completion_items = getPythonCompletions(m_completion_base);
-//        m_show_completion = true;//!m_completion_items.empty();
-//    }
 
 private:
     std::string m_input_buffer;
-    float m_width,m_height,m_bottom_height,m_right_width;
+
     std::stringstream m_terminal;
     std::vector<std::string> m_history;
     unsigned m_id;
@@ -873,19 +749,61 @@ private:
 
     TextEditor editor;
 
-    bool m_show_terminal;
-    bool m_setSize;
-
     bool m_show_completion = false;
     std::vector<std::pair<std::string,bool> > m_completion_items;
     ImVec2 m_show_position;
-//    std::string m_completion_base;
 
     int m_completion_index = 0;
     bool m_completion_open = false;
     ImVec2 m_completion_pos;
 
     FocusTarget m_focus = FocusTarget::None;
+};
+
+
+class PythonTerminal : public BasePythonTerminal, public visual::BaseCustomGUI {
+public:
+
+
+    void draw(visual::MainWindow *) {
+         draw_terminal();
+    }
+};
+
+class MenuPythonTerminal : public BasePythonTerminal, public visual::MenuBarItem {
+public:
+
+    MenuPythonTerminal()
+    : visual::MenuBarItem("Python")
+    , m_show_terminal(false)
+    {}
+
+    void select() override {
+        m_show_terminal = true;
+        m_setSize = true;
+    }
+
+    void update() override {
+        if (m_show_terminal) {
+            ImGui::Begin("PythonTerminal",&m_show_terminal);
+
+            ImGuiID id((long) this);
+
+            if (m_setSize) ImGui::BeginChild(id,ImVec2(800,600));
+            else ImGui::BeginChild(id);
+
+            draw_terminal();
+
+            ImGui::EndChild();
+
+            ImGui::End();
+        }
+        m_setSize = false;
+    }
+
+private:
+    bool m_setSize;
+    bool m_show_terminal;
 };
 
 }

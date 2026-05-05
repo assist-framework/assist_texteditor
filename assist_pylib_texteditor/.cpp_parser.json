@@ -77,28 +77,27 @@
                         {
                             "class": "PythonTerminal",
                             "params": [
-                                "\"PyhtonTerminal\""
+                                "\"PythonTerminal\""
                             ]
                         }
                     ]
                 }
             },
-            "file_hash": "2f8c9048fbbab33e",
+            "file_hash": "73014516395409c3",
             "include_path": "assist/pylib/imgui/PythonTerminal.cpp"
         },
         "src/assist/pylib/imgui/PythonTerminal.h": {
             "classes": {
-                "PythonTerminal": {
+                "BasePythonTerminal": {
                     "bases": [
-                        "visual::MenuBarItem",
                         "core::ParamsContainer"
                     ],
                     "constructors": [
                         {
                             "base_calls": [],
                             "initializers": [
-                                "visual::MenuBarItem(\"Python\")",
-                                "m_show_terminal(false)"
+                                "m_bottom_height(_init((unsigned) 400,\"bottom_height\",\"width of the terminal\"))",
+                                "m_right_width(_init((unsigned) 500,\"right_width\",\"height of the input\"))"
                             ]
                         }
                     ],
@@ -107,31 +106,25 @@
                         "m_ask_endline": "bool",
                         "m_ask_focus": "bool",
                         "m_ask_scroll": "bool",
-                        "m_bottom_height": "float",
+                        "m_bottom_height": "Params<unsigned>",
                         "m_completion_index": "int",
                         "m_completion_items": "std::vector<std::pair<std::string,bool> >",
                         "m_completion_open": "bool",
                         "m_completion_pos": "ImVec2",
                         "m_cursorPos": "int",
                         "m_focus": "FocusTarget",
-                        "m_height": "float",
                         "m_history": "std::vector<std::string>",
                         "m_id": "unsigned",
                         "m_input_buffer": "std::string",
-                        "m_right_width": "float",
-                        "m_setSize": "bool",
+                        "m_right_width": "Params<unsigned>",
                         "m_show_completion": "bool",
                         "m_show_position": "ImVec2",
-                        "m_show_terminal": "bool",
                         "m_terminal": "std::stringstream",
-                        "m_text_changed": "bool",
-                        "m_width": "float"
+                        "m_text_changed": "bool"
                     },
                     "methods": [
-                        "PythonTerminal()",
+                        "BasePythonTerminal()",
                         "void load_script()",
-                        "void select() override",
-                        "void update() override",
                         "void draw_terminal()",
                         "void showTerminal()",
                         "void showVariablesFile()",
@@ -154,9 +147,44 @@
                         "std::vector<std::pair<std::string,bool>> doCompletion(std::string prompt,unsigned cursor)"
                     ],
                     "namespace": "assist::pylib"
+                },
+                "MenuPythonTerminal": {
+                    "bases": [
+                        "BasePythonTerminal",
+                        "visual::MenuBarItem"
+                    ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "visual::MenuBarItem(\"Python\")",
+                                "m_show_terminal(false)"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_setSize": "bool",
+                        "m_show_terminal": "bool"
+                    },
+                    "methods": [
+                        "MenuPythonTerminal()",
+                        "void select() override",
+                        "void update() override"
+                    ],
+                    "namespace": "assist::pylib"
+                },
+                "PythonTerminal": {
+                    "bases": [
+                        "BasePythonTerminal",
+                        "visual::BaseCustomGUI"
+                    ],
+                    "methods": [
+                        "void draw(visual::MainWindow *)"
+                    ],
+                    "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "9e63e659781f117b",
+            "file_hash": "cc7ca2e9b56ce1eb",
             "include_path": "assist/pylib/imgui/PythonTerminal.h"
         },
         "src/initPlugin.cpp": {
