@@ -15,7 +15,7 @@
 
 namespace assist::pylib {
 
-class BasePythonTerminal : public core::ParamsContainer {
+class BasePythonTerminal {
 public:
 
     enum class FocusTarget {
@@ -24,13 +24,7 @@ public:
         Editor
     };
 
-    Params<unsigned> m_bottom_height;
-    Params<unsigned> m_right_width;
-
-    BasePythonTerminal()
-    : m_bottom_height(_init((unsigned) 400,"bottom_height","width of the terminal"))
-    , m_right_width(_init((unsigned) 500,"right_width","height of the input"))
-    {
+    BasePythonTerminal() {
         m_id = 0;
         m_ask_focus = false;
         m_ask_scroll = false;
@@ -38,9 +32,10 @@ public:
 
         m_text_changed = false;
 
-
         load_script();
     }
+
+    virtual ~BasePythonTerminal() {}
 
     void load_script() {
         std::string script_file = core::helper::FileRepository::getScenePath() + ".py";
@@ -53,22 +48,14 @@ public:
         m_text_changed = false;
     }
 
-    void draw_terminal() {
-//        std::cout << "W = " << width << " heigh=" << height << std::endl;
-
-        float bottom_height = m_bottom_height.getValue();
-        float right_width = m_right_width.getValue();
-
-        float width = ImGui::GetContentRegionAvail().x - right_width - 10;
+    void draw_terminal(float & bottom_height,float & right_width) {
+        float width = ImGui::GetContentRegionAvail().x - right_width - 15;
         float height = ImGui::GetContentRegionAvail().y - bottom_height - 10;
 
         visual::Splitter("##PythonSplitterTerminal", false, 4.0f, &height, &bottom_height, 200.0f, 20.0f);
-        m_bottom_height.setValue(ImGui::GetContentRegionAvail().y - height - 10);
 
         ImGui::BeginChild("PythonLog", ImVec2(0, height),false);
             visual::Splitter("##PythonSplitterScript", true, 4.0f, &width, &right_width, 200.0f, 10.0f);
-            m_right_width.setValue(ImGui::GetContentRegionAvail().x - width - 10);
-
 
             ImGui::BeginChild("PythonLogConsol", ImVec2(width,height),false,ImGuiWindowFlags_HorizontalScrollbar);
                 showTerminal();
@@ -761,21 +748,36 @@ private:
 };
 
 
-class PythonTerminal : public BasePythonTerminal, public visual::BaseCustomGUI {
+class PythonTerminal : public visual::BaseCustomGUI, public BasePythonTerminal {
 public:
 
+    Params<float> m_bottom_height;
+    Params<float> m_right_width;
+
+    PythonTerminal()
+    : m_bottom_height(_init((float) 100,"bottom_height","width of the terminal"))
+    , m_right_width(_init((float) 400,"right_width","height of the input"))
+    {}
 
     void draw(visual::MainWindow *) {
-         draw_terminal();
+        float bottom_height = m_bottom_height.getValue();
+        float right_width = m_right_width.getValue();
+
+        draw_terminal(bottom_height,right_width);
+
+        if (bottom_height != m_bottom_height.getValue()) m_bottom_height.setValue(bottom_height);
+        if (right_width != m_right_width.getValue()) m_right_width.setValue(right_width);
     }
 };
 
-class MenuPythonTerminal : public BasePythonTerminal, public visual::MenuBarItem {
+class MenuPythonTerminal : public visual::MenuBarItem, public BasePythonTerminal {
 public:
 
     MenuPythonTerminal()
     : visual::MenuBarItem("Python")
     , m_show_terminal(false)
+    , m_bottom_height(100)
+    , m_right_width(400)
     {}
 
     void select() override {
@@ -792,7 +794,7 @@ public:
             if (m_setSize) ImGui::BeginChild(id,ImVec2(800,600));
             else ImGui::BeginChild(id);
 
-            draw_terminal();
+            draw_terminal(m_bottom_height,m_right_width);
 
             ImGui::EndChild();
 
@@ -804,6 +806,8 @@ public:
 private:
     bool m_setSize;
     bool m_show_terminal;
+    float m_bottom_height;
+    float m_right_width;
 };
 
 }

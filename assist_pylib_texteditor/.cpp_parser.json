@@ -89,24 +89,11 @@
         "src/assist/pylib/imgui/PythonTerminal.h": {
             "classes": {
                 "BasePythonTerminal": {
-                    "bases": [
-                        "core::ParamsContainer"
-                    ],
-                    "constructors": [
-                        {
-                            "base_calls": [],
-                            "initializers": [
-                                "m_bottom_height(_init((unsigned) 400,\"bottom_height\",\"width of the terminal\"))",
-                                "m_right_width(_init((unsigned) 500,\"right_width\",\"height of the input\"))"
-                            ]
-                        }
-                    ],
                     "members": {
                         "editor": "TextEditor",
                         "m_ask_endline": "bool",
                         "m_ask_focus": "bool",
                         "m_ask_scroll": "bool",
-                        "m_bottom_height": "Params<unsigned>",
                         "m_completion_index": "int",
                         "m_completion_items": "std::vector<std::pair<std::string,bool> >",
                         "m_completion_open": "bool",
@@ -116,7 +103,6 @@
                         "m_history": "std::vector<std::string>",
                         "m_id": "unsigned",
                         "m_input_buffer": "std::string",
-                        "m_right_width": "Params<unsigned>",
                         "m_show_completion": "bool",
                         "m_show_position": "ImVec2",
                         "m_terminal": "std::stringstream",
@@ -124,8 +110,9 @@
                     },
                     "methods": [
                         "BasePythonTerminal()",
+                        "~BasePythonTerminal()",
                         "void load_script()",
-                        "void draw_terminal()",
+                        "void draw_terminal(float & bottom_height,float & right_width)",
                         "void showTerminal()",
                         "void showVariablesFile()",
                         "void showScriptFile()",
@@ -150,19 +137,23 @@
                 },
                 "MenuPythonTerminal": {
                     "bases": [
-                        "BasePythonTerminal",
-                        "visual::MenuBarItem"
+                        "visual::MenuBarItem",
+                        "BasePythonTerminal"
                     ],
                     "constructors": [
                         {
                             "base_calls": [],
                             "initializers": [
                                 "visual::MenuBarItem(\"Python\")",
-                                "m_show_terminal(false)"
+                                "m_show_terminal(false)",
+                                "m_bottom_height(100)",
+                                "m_right_width(400)"
                             ]
                         }
                     ],
                     "members": {
+                        "m_bottom_height": "float",
+                        "m_right_width": "float",
                         "m_setSize": "bool",
                         "m_show_terminal": "bool"
                     },
@@ -175,16 +166,30 @@
                 },
                 "PythonTerminal": {
                     "bases": [
-                        "BasePythonTerminal",
-                        "visual::BaseCustomGUI"
+                        "visual::BaseCustomGUI",
+                        "BasePythonTerminal"
                     ],
+                    "constructors": [
+                        {
+                            "base_calls": [],
+                            "initializers": [
+                                "m_bottom_height(_init((float) 100,\"bottom_height\",\"width of the terminal\"))",
+                                "m_right_width(_init((float) 400,\"right_width\",\"height of the input\"))"
+                            ]
+                        }
+                    ],
+                    "members": {
+                        "m_bottom_height": "Params<float>",
+                        "m_right_width": "Params<float>"
+                    },
                     "methods": [
+                        "PythonTerminal()",
                         "void draw(visual::MainWindow *)"
                     ],
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "cc7ca2e9b56ce1eb",
+            "file_hash": "a115a8c3342feb21",
             "include_path": "assist/pylib/imgui/PythonTerminal.h"
         },
         "src/initPlugin.cpp": {
