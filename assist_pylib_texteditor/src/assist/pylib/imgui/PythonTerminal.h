@@ -84,6 +84,64 @@ public:
         ImGui::BeginChild("PythonCommand", ImVec2(0, bottom_height),false);
             showPrompt();
         ImGui::EndChild();
+
+        if (ImGui::IsKeyPressed(ImGuiKey_F1)) {
+            execute_script();
+        }
+
+        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Space)) {
+            if (m_focus == FocusTarget::Input) {
+                m_completion_items = doCompletion(m_input_buffer,m_cursorPos);
+            } else if (m_focus == FocusTarget::Editor) {
+                m_completion_items = doCompletion(editor.GetText(),getCursorIndex());
+            }
+
+            if(!m_completion_items.empty()) {
+                ImGui::SetNextWindowPos(m_completion_pos);
+                ImGui::SetNextWindowSize(ImVec2(300, 200));
+                ImGui::OpenPopup("completion");
+
+                m_completion_index = 0;
+            }
+        }
+
+
+        if (ImGui::BeginPopup("completion")) {
+            for (int i = 0; i < (int)m_completion_items.size(); i++) {
+                const auto& item = m_completion_items[i];
+
+                bool selected = (i == m_completion_index);
+
+                if (selected)
+                    ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(100,100,255,255));
+
+                if (ImGui::Selectable(item.first.c_str(), selected)) {
+                    applyCompletion(item.first);
+                    ImGui::CloseCurrentPopup();
+                }
+
+                if (selected)
+                    ImGui::PopStyleColor();
+            }
+
+            if (ImGui::IsKeyPressed(ImGuiKey_DownArrow)) {
+                m_completion_index = (m_completion_index + 1) % m_completion_items.size();
+            }
+            if (ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
+                m_completion_index = (m_completion_index - 1 + m_completion_items.size()) % m_completion_items.size();
+            }
+
+            if (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_Tab)) {
+                applyCompletion(m_completion_items[m_completion_index].first);
+                ImGui::CloseCurrentPopup();
+            }
+
+            if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+                ImGui::CloseCurrentPopup();
+            }
+
+            ImGui::EndPopup();
+        }
     }
 
     void showTerminal() {
@@ -172,7 +230,9 @@ public:
         ImGui::Text("%s",script_file.c_str());
 
         editor.Render("TextEditor",ImVec2(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y-30));
-        if (m_completion_open && m_focus == FocusTarget::Editor) computeEditorCursorPos();
+        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Space) && m_focus == FocusTarget::Editor) {
+            computeEditorCursorPos();
+        }
 
         if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows))
             m_focus = FocusTarget::Editor;
@@ -413,76 +473,7 @@ public:
     void showPrompt() {
         ImVec2 size(ImGui::GetContentRegionAvail().x,ImGui::GetContentRegionAvail().y);
 
-        if (ImGui::IsKeyPressed(ImGuiKey_F1)) {
-            execute_script();
-        }
 
-        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Space)) {
-            if (m_focus == FocusTarget::Input) {
-                m_completion_items = doCompletion(m_input_buffer,m_cursorPos);
-            } else if (m_focus == FocusTarget::Editor) {
-                m_completion_items = doCompletion(editor.GetText(),getCursorIndex());
-            }
-
-            m_completion_open = !m_completion_items.empty();
-
-            if(m_completion_open) {
-                m_completion_index = 0;
-                computeInputCursorPos();
-            }
-        }
-
-
-        if (m_completion_open) {
-            if (ImGui::IsKeyPressed(ImGuiKey_DownArrow)) {
-                m_completion_index = (m_completion_index + 1) % m_completion_items.size();
-            }
-            if (ImGui::IsKeyPressed(ImGuiKey_UpArrow)) {
-                m_completion_index = (m_completion_index - 1 + m_completion_items.size()) % m_completion_items.size();
-            }
-
-            if (ImGui::IsKeyPressed(ImGuiKey_Enter) || ImGui::IsKeyPressed(ImGuiKey_Tab)) {
-                applyCompletion(m_completion_items[m_completion_index].first);
-                m_completion_open = false;
-            }
-
-            if (ImGui::IsKeyPressed(ImGuiKey_Escape)) {
-                m_completion_open = false;
-            }
-        }
-
-        if (m_completion_open) {
-            ImGui::SetNextWindowPos(m_completion_pos);
-            ImGui::SetNextWindowSize(ImVec2(300, 200));
-
-            ImGui::Begin("##completion_popup",
-                nullptr,
-                ImGuiWindowFlags_NoTitleBar |
-                ImGuiWindowFlags_NoResize |
-                ImGuiWindowFlags_NoMove |
-                ImGuiWindowFlags_NoSavedSettings |
-                ImGuiWindowFlags_AlwaysAutoResize
-            );
-
-            for (int i = 0; i < (int)m_completion_items.size(); i++) {
-                const auto& item = m_completion_items[i];
-
-                bool selected = (i == m_completion_index);
-
-                if (selected)
-                    ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(100,100,255,255));
-
-                if (ImGui::Selectable(item.first.c_str(), selected)) {
-                    applyCompletion(item.first);
-                    m_completion_open = false;
-                }
-
-                if (selected)
-                    ImGui::PopStyleColor();
-            }
-
-            ImGui::End();
-        }
 
         auto input_callback = [](ImGuiInputTextCallbackData * data) -> int {
             BasePythonTerminal* terminal = (BasePythonTerminal*)data->UserData;
@@ -515,15 +506,18 @@ public:
             m_ask_scroll = true;
         }
 
+        if (ImGui::IsItemActive())
+            m_focus = FocusTarget::Input;
+
+        if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_Space) && m_focus == FocusTarget::Input) {
+            computeInputCursorPos();
+        }
+
         if (!m_ask_scroll && m_ask_focus) {
             ImGuiID id = ImGui::GetID("##PythonPrompt");
             if (ImGui::GetActiveID() == id) m_ask_focus = false;
             ImGui::ActivateItemByID(id);
         }
-
-        if (ImGui::IsItemActive())
-            m_focus = FocusTarget::Input;
-
     }
 
     void execute_script() {
@@ -624,20 +618,6 @@ public:
         m_input_buffer.clear();
     }
 
-    std::string getExprBeforeCursor(const std::string& text, int cursor)
-    {
-        int i = cursor;
-
-        auto isExprChar = [](char c) {
-            return std::isalnum((unsigned char)c) || c == '_' || c == '.';
-        };
-
-        while (i > 0 && isExprChar(text[i - 1]))
-            i--;
-
-        return text.substr(i, cursor - i);
-    }
-
     void doHistoryUp() {
         if (m_id) m_id--;
         if (m_id<m_history.size()) {
@@ -659,11 +639,55 @@ public:
         m_ask_endline = true;
     }
 
-    std::vector<std::pair<std::string,bool>> doCompletion(std::string prompt,unsigned cursor) {
+    std::string extractPythonExprSmart(const std::string& text, int cursor)
+    {
+        int i = cursor;
+
+        auto isExprChar = [](char c)
+        {
+            return std::isalnum((unsigned char)c)
+                || c == '_'
+                || c == '.'
+                || c == '('
+                || c == ')'
+                || c == '"'
+                || c == '\''
+                || c == '['
+                || c == ']';
+        };
+
+        // 1. remonter jusqu'à espace OU '=' OU début de ligne
+        while (i > 0)
+        {
+            char c = text[i - 1];
+
+            if (c == '=' || c == '\n')
+                break;
+
+            if (!isExprChar(c))
+                break;
+
+            i--;
+        }
+
+        return text.substr(i, cursor - i);
+    }
+
+    std::string stripLeftSideOfAssignment(const std::string& expr)
+    {
+        size_t eq = expr.rfind('=');
+
+        if (eq == std::string::npos)
+            return expr;
+
+        return expr.substr(eq + 1);
+    }
+
+    std::vector<std::pair<std::string,bool>> doCompletion(std::string prompt, unsigned cursor) {
         std::vector<std::pair<std::string,bool>> candidates;
 
-        if (m_cursorPos < (int) prompt.size()) prompt = prompt.substr(0,cursor);
-        std::string expr = getExprBeforeCursor(prompt, cursor);
+        std::string exprRaw = extractPythonExprSmart(prompt, cursor);
+        std::string expr = stripLeftSideOfAssignment(exprRaw);
 
         size_t dot = expr.rfind('.');
         if (dot == std::string::npos)
@@ -738,10 +762,8 @@ private:
 
     bool m_show_completion = false;
     std::vector<std::pair<std::string,bool> > m_completion_items;
-    ImVec2 m_show_position;
 
     int m_completion_index = 0;
-    bool m_completion_open = false;
     ImVec2 m_completion_pos;
 
     FocusTarget m_focus = FocusTarget::None;
