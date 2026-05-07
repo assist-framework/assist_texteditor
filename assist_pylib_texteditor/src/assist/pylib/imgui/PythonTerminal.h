@@ -760,9 +760,7 @@ private:
 
     TextEditor editor;
 
-    bool m_show_completion = false;
     std::vector<std::pair<std::string,bool> > m_completion_items;
-
     int m_completion_index = 0;
     ImVec2 m_completion_pos;
 
