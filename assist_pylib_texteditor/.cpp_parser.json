@@ -96,15 +96,12 @@
                         "m_ask_scroll": "bool",
                         "m_completion_index": "int",
                         "m_completion_items": "std::vector<std::pair<std::string,bool> >",
-                        "m_completion_open": "bool",
                         "m_completion_pos": "ImVec2",
                         "m_cursorPos": "int",
                         "m_focus": "FocusTarget",
                         "m_history": "std::vector<std::string>",
                         "m_id": "unsigned",
                         "m_input_buffer": "std::string",
-                        "m_show_completion": "bool",
-                        "m_show_position": "ImVec2",
                         "m_terminal": "std::stringstream",
                         "m_text_changed": "bool"
                     },
@@ -128,10 +125,11 @@
                         "void showPrompt()",
                         "void execute_script()",
                         "void execute_command()",
-                        "std::string getExprBeforeCursor(const std::string& text, int cursor)",
                         "void doHistoryUp()",
                         "void doHistoryDown()",
-                        "std::vector<std::pair<std::string,bool>> doCompletion(std::string prompt,unsigned cursor)"
+                        "std::string extractPythonExprSmart(const std::string& text, int cursor)",
+                        "std::string stripLeftSideOfAssignment(const std::string& expr)",
+                        "std::vector<std::pair<std::string,bool>> doCompletion(std::string prompt, unsigned cursor)"
                     ],
                     "namespace": "assist::pylib"
                 },
@@ -189,7 +187,7 @@
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "a115a8c3342feb21",
+            "file_hash": "dfe1daa0e2061a48",
             "include_path": "assist/pylib/imgui/PythonTerminal.h"
         },
         "src/initPlugin.cpp": {
