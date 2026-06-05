@@ -20,14 +20,21 @@
 
 namespace assist::visual {
 
+
 class GuiTextEditor: public BaseCustomGUI {
 public:
+
+    enum class FileType {
+        Auto,
+        CPP,
+        XML,
+        Python
+    };
 
     Params<std::string> d_filename;
 
     GuiTextEditor()
     : d_filename(_init("filename","filename")) {
-//        auto lang = TextEditor::LanguageDefinition::CPlusPlus();
         d_filename.add_callback(std::bind(&GuiTextEditor::load_file,this));
     }
 
@@ -37,11 +44,10 @@ public:
 
         std::stringstream buffer;
         buffer << t.rdbuf();
-        m_last_read = std::filesystem::last_write_time(d_filename.getValue());
-        m_edited = false;
-        editor.SetText(buffer.str().c_str());
-        t.close();;
+        editor.SetText(buffer.str());
+        t.close();
 
+        updateLanguageDefinition();
     }
 
     void save_file() {
@@ -49,42 +55,48 @@ public:
         if (! t.is_open()) return;
 
         t<<editor.GetText();
-        m_last_read = std::filesystem::last_write_time(d_filename.getValue());
-        m_edited = false;
         t.close();;
     }
 
     void draw(MainWindow *) override {
-//        const char * fileToEdit = "/home/hadrien/test.cpp";
-//        auto cpos = editor.GetCursorPosition();
-//        ImGui::Text("");
-//        ImGui::Text("%6d/%-6d %6d lines  | %s | %s | %s | %s", cpos.mLine + 1, cpos.mColumn + 1, editor.GetTotalLines(),
-//            editor.IsOverwrite() ? "Ovr" : "Ins",
-//            editor.CanUndo() ? "*" : " ",
-//            editor.GetLanguageDefinition().mName.c_str(), fileToEdit);
+        auto diskHash = fileHash(d_filename.getValue());
+        auto currentHash = computeHash(editor.GetText());
 
-        // ImGuiID id((size_t) this);
-        // ImGui::PushID(id);
+        bool disk_changed = diskHash != currentHash;
+
         ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_MenuBar;
         float height = ImGui::GetFrameHeight();
         if (ImGui::BeginViewportSideBar("##SecondaryMenuBar", NULL, ImGuiDir_Down, height, window_flags)) {
             if (ImGui::BeginMenuBar()) {
-                if (ImGui::BeginMenu("File")) {
-                    if (ImGui::MenuItem("Reload"))
-                    {
-                        load_file();
-                    }
-
-                    if (ImGui::MenuItem("Save"))
-                    {
-                        save_file();
-                    }
-
-                    ImGui::EndMenu();
-                }
                 std::string fn = d_filename.getValue().c_str();
-                if (m_edited) ImGui::TextColored(ImVec4(255,0,0,255),"%s",fn.c_str());
+                if (disk_changed) ImGui::TextColored(ImVec4(255,0,0,255),"%s",fn.c_str());
                 else ImGui::TextColored(ImVec4(0,255,0,255),"%s",fn.c_str());
+
+                if(disk_changed) {
+                    ImGui::SameLine();
+                    if(ImGui::Button("Save")) save_file();
+                    ImGui::SameLine();
+                    if(ImGui::Button("Reload")) load_file();
+                }
+
+                ImGui::SameLine();
+                const char* types[] =
+                {
+                    "Auto",
+                    "C++",
+                    "XML",
+                    "Python"
+                };
+
+                int current = static_cast<int>(m_fileType);
+
+                ImGui::SetNextItemWidth(120);
+                if(ImGui::Combo("##filetype", &current,
+                                types, IM_ARRAYSIZE(types)))
+                {
+                    m_fileType = static_cast<FileType>(current);
+                    updateLanguageDefinition();
+                }
 
                 ImGui::EndMenuBar();
             }
@@ -92,26 +104,215 @@ public:
         // ImGui::PopID();
         ImGui::End();
 
-        if (std::filesystem::exists(d_filename.getValue())) {
-            auto r = std::filesystem::last_write_time(d_filename.getValue());
-            if (r != m_last_read) m_edited = true;
-        }
-
         editor.Render("TextEditor");
-        if (editor.IsTextChanged()) m_edited = true;
-//        std::cout << editor.GetText() << std::endl;
+    }
+
+    std::string computeHash(const std::string& text) {
+        return std::to_string(std::hash<std::string>{}(text));
+    }
+
+    std::string fileHash(const std::string& filename) {
+        std::ifstream f(filename);
+        if(!f.is_open()) return {};
+
+        std::stringstream buffer;
+        buffer << f.rdbuf();
+        TextEditor tmp_editor;
+        tmp_editor.SetText(buffer.str());
+        f.close();
+
+        return computeHash(tmp_editor.GetText());
+    }
+
+    std::string lineCommentPrefix() const
+    {
+        switch(m_fileType)
+        {
+            case FileType::Python:
+                return "#";
+
+            case FileType::CPP:
+                return "//";
+
+        case FileType::XML:
+            return "<!--";
+
+            default:
+                return "//";
+        }
+    }
+
+    std::string lineCommentSuffix() const
+    {
+        switch(m_fileType)
+        {
+            case FileType::XML:
+                return "-->";
+
+            default:
+                return "";
+        }
     }
 
     void testKeys() override {
         if(testCtrl_plus_Key(ImGuiKey_S)) {
             save_file();
+        } else if(testCtrl_plus_Key(ImGuiKey_D))
+        {
+            toggleCommentSelection();
         }
     }
 
+    void updateLanguageDefinition();
+
+    std::vector<std::string> splitLines(const std::string& text)
+    {
+        std::stringstream ss(text);
+
+        std::vector<std::string> result;
+        std::string line;
+
+        while(std::getline(ss,line))
+            result.push_back(line);
+
+        return result;
+    }
+
+    std::string joinLines(
+        const std::vector<std::string>& lines)
+    {
+        std::stringstream ss;
+
+        for(size_t i=0;i<lines.size();++i)
+        {
+            ss << lines[i];
+
+            if(i+1<lines.size())
+                ss << '\n';
+        }
+
+        return ss.str();
+    }
+
+    TextEditor::Coordinates GetSelectionStart() const;
+
+    TextEditor::Coordinates GetSelectionEnd() const;
+
+    void toggleCommentSelection()
+    {
+        auto selStart = GetSelectionStart();
+        auto selEnd   = GetSelectionEnd();
+
+        auto lines = splitLines(editor.GetText());
+
+        const std::string prefix = lineCommentPrefix();
+        const std::string suffix = lineCommentSuffix();
+
+        int firstLine, lastLine;
+
+        // =========================
+        // CAS 1 : ligne courante
+        // =========================
+        if (selStart.mLine == selEnd.mLine &&
+            selStart.mColumn == selEnd.mColumn)
+        {
+            firstLine = lastLine = selStart.mLine;
+        }
+        else
+        {
+            firstLine = std::min(selStart.mLine, selEnd.mLine);
+            lastLine  = std::max(selStart.mLine, selEnd.mLine);
+        }
+
+        // =========================
+        // détecter commentaire complet
+        // =========================
+        bool allCommented = true;
+
+        for (int line = firstLine; line <= lastLine; ++line)
+        {
+            if (line >= (int)lines.size())
+                continue;
+
+            std::string trimmed = lines[line];
+            trimmed.erase(0, trimmed.find_first_not_of(" \t"));
+
+            // CAS XML
+            if (!suffix.empty())
+            {
+                if (!(trimmed.rfind(prefix, 0) == 0 &&
+                      trimmed.size() >= prefix.size() + suffix.size() &&
+                      trimmed.find(suffix) != std::string::npos))
+                {
+                    allCommented = false;
+                    break;
+                }
+            }
+            // CAS lignes (CPP / Python)
+            else
+            {
+                if (trimmed.rfind(prefix, 0) != 0)
+                {
+                    allCommented = false;
+                    break;
+                }
+            }
+        }
+
+        // =========================
+        // toggle
+        // =========================
+        for (int line = firstLine; line <= lastLine; ++line)
+        {
+            if (line >= (int)lines.size())
+                continue;
+
+            // ================= XML =================
+            if (!suffix.empty())
+            {
+                if (allCommented)
+                {
+                    // remove <!-- and -->
+                    auto p1 = lines[line].find(prefix);
+                    if (p1 != std::string::npos)
+                        lines[line].erase(p1, prefix.size());
+
+                    auto p2 = lines[line].find(suffix);
+                    if (p2 != std::string::npos)
+                        lines[line].erase(p2, suffix.size());
+                }
+                else
+                {
+                    // wrap line
+                    lines[line] = prefix + lines[line] + suffix;
+                }
+            }
+            // ================= CPP / Python =================
+            else
+            {
+                if (allCommented)
+                {
+                    auto pos = lines[line].find(prefix);
+                    if (pos != std::string::npos)
+                        lines[line].erase(pos, prefix.size());
+                }
+                else
+                {
+                    auto pos = lines[line].find_first_not_of(" \t");
+                    if (pos == std::string::npos)
+                        pos = 0;
+
+                    lines[line].insert(pos, prefix + " ");
+                }
+            }
+        }
+
+        editor.SetText(joinLines(lines));
+    }
 private:
-    std::filesystem::file_time_type m_last_read;
     TextEditor editor;
-    bool m_edited;
+    FileType m_fileType = FileType::Auto;
+
 };
 
 }
