@@ -30,6 +30,9 @@ TextEditor::Coordinates hack_GetSelectionEnd(const TextEditor & ed) { return ed.
 
 static bool TokenizeCStyleString(const char * in_begin, const char * in_end, const char *& out_begin, const char *& out_end)
 {
+    if (in_begin == nullptr || in_begin >= in_end)
+        return false;
+
     const char * p = in_begin;
 
     if (*p == '"')
@@ -59,6 +62,9 @@ static bool TokenizeCStyleString(const char * in_begin, const char * in_end, con
 
 static bool TokenizeCStyleCharacterLiteral(const char * in_begin, const char * in_end, const char *& out_begin, const char *& out_end)
 {
+    if (in_begin == nullptr || in_begin >= in_end)
+        return false;
+
     const char * p = in_begin;
 
     if (*p == '\'')
@@ -86,6 +92,9 @@ static bool TokenizeCStyleCharacterLiteral(const char * in_begin, const char * i
 
 static bool TokenizeCStyleIdentifier(const char * in_begin, const char * in_end, const char *& out_begin, const char *& out_end)
 {
+    if (in_begin == nullptr || in_begin >= in_end)
+        return false;
+
     const char * p = in_begin;
 
     if ((*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || *p == '_')
@@ -105,6 +114,9 @@ static bool TokenizeCStyleIdentifier(const char * in_begin, const char * in_end,
 
 static bool TokenizeCStyleNumber(const char * in_begin, const char * in_end, const char *& out_begin, const char *& out_end)
 {
+    if (in_begin == nullptr || in_begin >= in_end)
+        return false;
+
     const char * p = in_begin;
 
     const bool startsWithNumber = *p >= '0' && *p <= '9';
@@ -209,6 +221,9 @@ static bool TokenizeCStyleNumber(const char * in_begin, const char * in_end, con
 
 static bool TokenizeCStylePunctuation(const char * in_begin, const char * in_end, const char *& out_begin, const char *& out_end)
 {
+    if (in_begin == nullptr || in_begin >= in_end)
+        return false;
+
     (void)in_end;
 
     switch (*in_begin)
@@ -247,88 +262,170 @@ static bool TokenizeCStylePunctuation(const char * in_begin, const char * in_end
 
 namespace assist::visual {
 
-static const TextEditor::LanguageDefinition& languageDefinition_XML() {
+static const TextEditor::LanguageDefinition& languageDefinition_XML()
+{
     static bool inited = false;
     static TextEditor::LanguageDefinition langDef;
 
     if (!inited)
     {
-        static const char* const keywords[] = {
-            "xml", "version", "encoding", "standalone"
-        };
+        static const char* const keywords[] =
+            {
+                "xml",
+                "version",
+                "encoding",
+                "standalone"
+            };
 
         for (auto& k : keywords)
             langDef.mKeywords.insert(k);
 
-        langDef.mTokenize = [](const char * in_begin, const char * in_end,
-            const char *& out_begin, const char *& out_end,
-            TextEditor::PaletteIndex & paletteIndex) -> bool
+        langDef.mTokenize =
+            [](const char* in_begin,
+               const char* in_end,
+               const char*& out_begin,
+               const char*& out_end,
+               TextEditor::PaletteIndex& paletteIndex) -> bool
         {
             paletteIndex = TextEditor::PaletteIndex::Max;
 
-            while (in_begin < in_end && isascii(*in_begin) && isblank(*in_begin))
-                in_begin++;
-
-            if (in_begin == in_end)
+            // sécurité absolue
+            if (in_begin == nullptr || in_end == nullptr || in_begin >= in_end)
             {
                 out_begin = in_end;
                 out_end = in_end;
                 paletteIndex = TextEditor::PaletteIndex::Default;
-            } else if (*in_begin == '=')
+                return true;
+            }
+
+            // skip spaces
+            while (in_begin < in_end)
+            {
+                unsigned char c = static_cast<unsigned char>(*in_begin);
+
+                if (!isascii(c) || !isblank(c))
+                    break;
+
+                ++in_begin;
+            }
+
+            if (in_begin >= in_end)
+            {
+                out_begin = in_end;
+                out_end = in_end;
+                paletteIndex = TextEditor::PaletteIndex::Default;
+                return true;
+            }
+
+            //------------------------------------------
+            // =
+            //------------------------------------------
+            if (*in_begin == '=')
             {
                 out_begin = in_begin;
                 out_end = in_begin + 1;
                 paletteIndex = TextEditor::PaletteIndex::Punctuation;
                 return true;
-            } else if (*in_begin == '"')
-            {
-                TokenizeCStyleString(in_begin, in_end, out_begin, out_end);
-                paletteIndex = TextEditor::PaletteIndex::String;
-                return true;
-            } else if (*in_begin == '<')
+            }
+
+            //------------------------------------------
+            // String
+            //------------------------------------------
+            if (*in_begin == '"')
             {
                 out_begin = in_begin;
 
-                // commentaire <!-- -->
-                if (in_begin + 3 < in_end &&
-                    in_begin[1] == '!' &&
-                    in_begin[2] == '-' &&
-                    in_begin[3] == '-')
+                const char* p = in_begin + 1;
+
+                while (p < in_end)
                 {
-                    in_begin += 4;
+                    if (*p == '\\' &&
+                        (p + 1) < in_end)
+                    {
+                        p += 2;
+                        continue;
+                    }
 
-                    while (in_begin + 2 < in_end &&
-                           !(in_begin[0] == '-' && in_begin[1] == '-' && in_begin[2] == '>'))
-                        in_begin++;
+                    if (*p == '"')
+                    {
+                        ++p;
+                        break;
+                    }
 
-                    out_end = in_begin + 3;
-                    paletteIndex = TextEditor::PaletteIndex::Comment;
-                    return true;
+                    ++p;
                 }
 
-                // tag normal
-                in_begin++;
+                // chaîne non fermée => coloration jusqu'à la fin
+                out_end = p;
+                paletteIndex = TextEditor::PaletteIndex::String;
+                return true;
+            }
 
-                while (in_begin < in_end && *in_begin != '>' && *in_begin != ' ')
-                    in_begin++;
+            //------------------------------------------
+            // Commentaire <!-- -->
+            //------------------------------------------
+            if (*in_begin == '<' &&
+                (in_begin + 3) < in_end &&
+                in_begin[1] == '!' &&
+                in_begin[2] == '-' &&
+                in_begin[3] == '-')
+            {
+                out_begin = in_begin;
 
-                out_end = in_begin;
+                const char* p = in_begin + 4;
+
+                while ((p + 2) < in_end)
+                {
+                    if (p[0] == '-' &&
+                        p[1] == '-' &&
+                        p[2] == '>')
+                    {
+                        p += 3;
+                        out_end = p;
+                        paletteIndex = TextEditor::PaletteIndex::Comment;
+                        return true;
+                    }
+
+                    ++p;
+                }
+
+                // commentaire non fermé
+                out_end = in_end;
+                paletteIndex = TextEditor::PaletteIndex::Comment;
+                return true;
+            }
+
+            //------------------------------------------
+            // Tag <xxx
+            //------------------------------------------
+            if (*in_begin == '<')
+            {
+                out_begin = in_begin;
+
+                const char* p = in_begin + 1;
+
+                while (p < in_end)
+                {
+                    if (*p == '>' ||
+                        *p == '/' ||
+                        isblank(static_cast<unsigned char>(*p)))
+                        break;
+
+                    ++p;
+                }
+
+                out_end = p;
                 paletteIndex = TextEditor::PaletteIndex::Keyword;
                 return true;
             }
-            else if (*in_begin == '"')
-            {
-                TokenizeCStyleString(in_begin, in_end, out_begin, out_end);
-                paletteIndex = TextEditor::PaletteIndex::String;
-            }
-            else
-            {
-                out_begin = in_begin;
-                out_end = in_begin + 1;
-                paletteIndex = TextEditor::PaletteIndex::Default;
-            }
 
-            return paletteIndex != TextEditor::PaletteIndex::Max;
+            //------------------------------------------
+            // défaut
+            //------------------------------------------
+            out_begin = in_begin;
+            out_end = in_begin + 1;
+            paletteIndex = TextEditor::PaletteIndex::Default;
+            return true;
         };
 
         langDef.mCommentStart = "<!--";
@@ -337,7 +434,6 @@ static const TextEditor::LanguageDefinition& languageDefinition_XML() {
 
         langDef.mCaseSensitive = true;
         langDef.mAutoIndentation = true;
-
         langDef.mName = "XML";
 
         inited = true;
