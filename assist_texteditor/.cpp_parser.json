@@ -15,7 +15,7 @@
                     ]
                 }
             },
-            "file_hash": "8b500077a29c7b06",
+            "file_hash": "54a65d639d3db38c",
             "include_path": "assist/visual/GuiTextEditor.cpp"
         },
         "src/assist/visual/GuiTextEditor.h": {
@@ -35,20 +35,26 @@
                     "members": {
                         "d_filename": "Params<std::string>",
                         "editor": "TextEditor",
-                        "m_edited": "bool",
-                        "m_last_read": "std::filesystem::file_time_type"
+                        "m_fileType": "FileType"
                     },
                     "methods": [
                         "GuiTextEditor()",
                         "void load_file()",
                         "void save_file()",
                         "void draw(MainWindow *) override",
-                        "void testKeys() override"
+                        "std::string computeHash(const std::string& text)",
+                        "std::string fileHash(const std::string& filename)",
+                        "std::string lineCommentPrefix() const",
+                        "std::string lineCommentSuffix() const",
+                        "void testKeys() override",
+                        "std::vector<std::string> splitLines(const std::string& text)",
+                        "std::string joinLines(\n        const std::vector<std::string>& lines)",
+                        "void toggleCommentSelection()"
                     ],
                     "namespace": "assist::visual"
                 }
             },
-            "file_hash": "d062229449c6b982",
+            "file_hash": "71e85bd6f47fc966",
             "include_path": "assist/visual/GuiTextEditor.h"
         },
         "src/assist/visual/widget/TextFileWidget.cpp": {
