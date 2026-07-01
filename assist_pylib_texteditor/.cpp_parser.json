@@ -1,5 +1,5 @@
 {
-    "dependencies": "assist_core;assist_imgui;assist_texteditor",
+    "dependencies": "assist_core;assist_imgui;assist_pylib;assist_pylib_core;assist_texteditor",
     "module": "assist_pylib_texteditor",
     "sources": {
         "src/assist/pylib/imgui/PythonExecuteWidget.cpp": {
