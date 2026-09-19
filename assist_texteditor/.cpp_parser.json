@@ -15,7 +15,7 @@
                     ]
                 }
             },
-            "file_hash": "54a65d639d3db38c",
+            "file_hash": "a2880e5f612f2819",
             "include_path": "assist/visual/GuiTextEditor.cpp"
         },
         "src/assist/visual/GuiTextEditor.h": {
