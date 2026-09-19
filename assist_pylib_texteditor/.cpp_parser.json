@@ -41,7 +41,7 @@
                     },
                     "methods": [
                         "PyFileWidget(core::Base * d)",
-                        "void draw(float w, float h)"
+                        "void draw(float w, float h) override"
                     ],
                     "namespace": "assist::pylib"
                 },
@@ -62,12 +62,12 @@
                     },
                     "methods": [
                         "PyScriptWidget(core::Base * d)",
-                        "void draw(float w, float h)"
+                        "void draw(float w, float h) override"
                     ],
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "a1df15069e728ca8",
+            "file_hash": "9797e584a01c2c0c",
             "include_path": "assist/pylib/imgui/PythonExecuteWidget.h"
         },
         "src/assist/pylib/imgui/PythonTerminal.cpp": {
@@ -182,12 +182,12 @@
                     },
                     "methods": [
                         "PythonTerminal()",
-                        "void draw(visual::MainWindow *)"
+                        "void draw(visual::MainWindow *) override"
                     ],
                     "namespace": "assist::pylib"
                 }
             },
-            "file_hash": "dfe1daa0e2061a48",
+            "file_hash": "3c5ea0268c3c9385",
             "include_path": "assist/pylib/imgui/PythonTerminal.h"
         },
         "src/initPlugin.cpp": {

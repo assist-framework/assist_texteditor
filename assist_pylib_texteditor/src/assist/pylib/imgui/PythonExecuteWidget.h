@@ -24,7 +24,7 @@ public:
     }
 
 
-    void draw(float w, float h) {
+    void draw(float w, float h) override {
         ImGui::Text("%s",getThis()->getHeader().c_str());
         editor.Render("TextEditor",ImVec2(w,h));
 
@@ -46,7 +46,7 @@ public:
     , m_nmodifs(0) {}
 
 
-    void draw(float w, float h) {
+    void draw(float w, float h) override {
         if (m_nmodifs != getThis()->d_filename.getNbModification()) {
             m_nmodifs = getThis()->d_filename.getNbModification();
 

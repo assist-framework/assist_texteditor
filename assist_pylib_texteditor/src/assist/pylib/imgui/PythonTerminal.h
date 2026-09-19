@@ -779,7 +779,7 @@ public:
     , m_right_width(_init((float) 400,"right_width","height of the input"))
     {}
 
-    void draw(visual::MainWindow *) {
+    void draw(visual::MainWindow *) override {
         float bottom_height = m_bottom_height.getValue();
         float right_width = m_right_width.getValue();
 
