@@ -12,9 +12,10 @@
 /////Evil hack to access private members            //
 /////Redefine all the private members as public !!! //
 //////////////////////////////////////////////////////
+
 #define private public
 #define protected public
-
+#include <cstdint>
 #include <TextEditor.h>
 TextEditor::Coordinates hack_GetSelectionStart(const TextEditor & ed) { return ed.mState.mSelectionStart; }
 TextEditor::Coordinates hack_GetSelectionEnd(const TextEditor & ed) { return ed.mState.mSelectionEnd; }
