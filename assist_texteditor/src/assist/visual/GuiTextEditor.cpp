@@ -543,6 +543,10 @@ void GuiTextEditor::updateLanguageDefinition() {
                 languageDefinition_XML());
             break;
 
+        case FileType::Scene:
+            editor.SetLanguageDefinition(scene_syntax::assist_ts());
+            break;
+
         case FileType::Python:
             editor.SetLanguageDefinition(
                 languageDefinition_Python());
@@ -553,7 +557,12 @@ void GuiTextEditor::updateLanguageDefinition() {
             auto ext = std::filesystem::path(
                 d_filename.getValue()).extension().string();
 
-            if(ext == ".xml" || ext == ".flow") {
+            if(ext == ".ts") {
+                editor.SetLanguageDefinition(scene_syntax::assist_ts());
+                m_fileType = FileType::Scene;
+            }
+
+            else if(ext == ".xml" || ext == ".scn" || ext == ".flow") {
                 editor.SetLanguageDefinition(languageDefinition_XML());
                 m_fileType = FileType::XML;
             }

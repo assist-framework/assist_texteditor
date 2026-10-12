@@ -14,6 +14,7 @@
 #include <assist/core/helper/AdvancedTimer.h>
 #include <assist/core/helper/Scheduler.h>
 #include <TextEditor.h>
+#include <assist/visual/AssistSceneSyntax.h>
 #include <string>
 #include <fstream>
 #include <streambuf>
@@ -28,7 +29,8 @@ public:
         Auto,
         CPP,
         XML,
-        Python
+        Python,
+        Scene
     };
 
     Params<std::string> d_filename;
@@ -85,7 +87,8 @@ public:
                     "Auto",
                     "C++",
                     "XML",
-                    "Python"
+                    "Python",
+                    "Assist scene"
                 };
 
                 int current = static_cast<int>(m_fileType);
