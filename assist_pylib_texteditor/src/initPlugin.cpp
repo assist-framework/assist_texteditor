@@ -35,7 +35,7 @@ PyMODINIT_FUNC PyInit_libassist_pylib_texteditor(void) {
     return m_assistObject;
 }
 
-static const bool initPluginAtLoad = []() {
+[[maybe_unused]] static const bool initPluginAtLoad = []() {
     return true;
 }();
 

@@ -6,8 +6,13 @@
 #include <assist/core/helper/Scheduler.h>
 #include <assist/core/model/Context.h>
 #include <assist/pylib/AssistPython.h>
-#include <unistd.h>
-#include <fcntl.h>
+#ifdef _WIN32
+#  include <io.h>
+#else
+#  include <unistd.h>
+#endif
+#include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <imfilebrowser.h>
 #include <TextEditor.h>
@@ -520,46 +525,77 @@ public:
         }
     }
 
+    void execute_with_output(const std::string& command) {
+#ifdef _WIN32
+        constexpr auto duplicate = _dup;
+        constexpr auto redirect = _dup2;
+        constexpr auto closeDescriptor = _close;
+        constexpr auto fileDescriptor = _fileno;
+#else
+        constexpr auto duplicate = dup;
+        constexpr auto redirect = dup2;
+        constexpr auto closeDescriptor = close;
+        constexpr auto fileDescriptor = fileno;
+#endif
+        std::error_code pathError;
+        const auto temporaryDirectory = std::filesystem::temp_directory_path(pathError);
+        if (pathError) {
+            pylib::AssistPython::executeCommand(command);
+            return;
+        }
+
+        const auto path = temporaryDirectory / "assist_log";
+#ifdef _WIN32
+        std::FILE* capture = _wfopen(path.c_str(), L"w+");
+#else
+        std::FILE* capture = std::fopen(path.c_str(), "w+");
+#endif
+        if (!capture) {
+            pylib::AssistPython::executeCommand(command);
+            return;
+        }
+
+        std::fflush(stdout);
+        std::fflush(stderr);
+        const int stdoutDescriptor = fileDescriptor(stdout);
+        const int stderrDescriptor = fileDescriptor(stderr);
+        const int savedStdout = duplicate(stdoutDescriptor);
+        const int savedStderr = duplicate(stderrDescriptor);
+        if (savedStdout >= 0 && savedStderr >= 0) {
+            const int captureDescriptor = fileDescriptor(capture);
+            redirect(captureDescriptor, stdoutDescriptor);
+            redirect(captureDescriptor, stderrDescriptor);
+        }
+
+        pylib::AssistPython::executeCommand(command);
+        std::fflush(stdout);
+        std::fflush(stderr);
+
+        if (savedStdout >= 0) {
+            redirect(savedStdout, stdoutDescriptor);
+            closeDescriptor(savedStdout);
+        }
+        if (savedStderr >= 0) {
+            redirect(savedStderr, stderrDescriptor);
+            closeDescriptor(savedStderr);
+        }
+
+        std::rewind(capture);
+        char buffer[4096];
+        char last = '\n';
+        while (const auto count = std::fread(buffer, 1, sizeof(buffer), capture)) {
+            m_terminal.write(buffer, count);
+            last = buffer[count - 1];
+        }
+        if (last != '\n')
+            m_terminal << '\n';
+        std::fclose(capture);
+    }
+
     void execute_script() {
         m_terminal << "$ SCRIPT EXECUTED" << std::endl;
 
-        // redirect the log to catch C style print
-        std::string file("/tmp/assist_log");
-
-        int saved_stdout = dup(1);
-        int saved_stderr = dup(2);
-
-        fflush(stdout);
-        fflush(stderr);
-
-        int log = open(file.c_str(), O_WRONLY | O_TRUNC | O_CREAT, S_IRUSR | S_IRGRP | S_IWGRP | S_IWUSR);
-        dup2(log, STDOUT_FILENO);
-        dup2(log, 1);
-        dup2(log, 2);
-
-        pylib::AssistPython::executeCommand(editor.GetText().c_str());
-
-//        // Restore old cout.
-//        std::cout.rdbuf( old_cout );
-//        std::cerr.rdbuf( old_cerr );
-//        std::clog.rdbuf( old_clog );
-
-        fflush(stdout);
-        fflush(stderr);
-
-        //read the file to osstream
-        std::string line;
-        std::ifstream inFile;
-        inFile.open(file.c_str());
-        while(getline(inFile, line))
-            m_terminal<<line<<"\n";
-
-        close(log);
-
-        dup2(saved_stdout, 1);
-        dup2(saved_stderr, 2);
-        close(saved_stdout);
-        close(saved_stderr);
+        execute_with_output(editor.GetText());
 
         m_history.push_back(m_input_buffer);
         m_id=m_history.size();
@@ -574,38 +610,7 @@ public:
 
         m_terminal << "$ " <<  m_input_buffer << std::endl;
 
-        // redirect the log to catch C style print
-        std::string file("/tmp/assist_log");
-
-        int saved_stdout = dup(1);
-        int saved_stderr = dup(2);
-
-        fflush(stdout);
-        fflush(stderr);
-
-        int log = open(file.c_str(), O_WRONLY | O_TRUNC | O_CREAT, S_IRUSR | S_IRGRP | S_IWGRP | S_IWUSR);
-        dup2(log, STDOUT_FILENO);
-        dup2(log, 1);
-        dup2(log, 2);
-
-        pylib::AssistPython::executeCommand(m_input_buffer);
-
-        fflush(stdout);
-        fflush(stderr);
-
-        //read the file to osstream
-        std::string line;
-        std::ifstream inFile;
-        inFile.open(file.c_str());
-        while(getline(inFile, line))
-            m_terminal<<line<<"\n";
-
-        close(log);
-
-        dup2(saved_stdout, 1);
-        dup2(saved_stderr, 2);
-        close(saved_stdout);
-        close(saved_stderr);
+        execute_with_output(m_input_buffer);
 
         m_history.push_back(m_input_buffer);
         m_id=m_history.size();
